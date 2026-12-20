@@ -220,7 +220,9 @@ public class MainActivity extends Activity {
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#FBF4EF"));
-        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        web.setVerticalScrollBarEnabled(true);
+        web.setHorizontalScrollBarEnabled(false);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);

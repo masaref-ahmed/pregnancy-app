@@ -129,6 +129,11 @@ ok('17c stored images are read back through the bridge', /readScanImage/.test(ac
 ok('17d deleting a scan deletes its file', /deleteScanImage/.test(activity) && /deleteScanImage\(v\.imgPath\)/.test(t2));
 ok('17e reading a path outside the scans dir is refused', /startsWith\(dir\.getCanonicalPath\(\)\)/.test(activity));
 
+
+ok('22a nothing calls the removed reminder card any more', !/bindReminder\(\)/.test(indexHtml) && !/reminderCard\(\)/.test(indexHtml));
+ok('22b the page scroller is not clamped (no overflow-x on html/body)', !/html,body\{overflow-x:hidden\}/.test(indexHtml) && /overscroll-behavior-y:auto/.test(indexHtml));
+ok('22c the webview allows vertical scrolling', /setOverScrollMode\(View\.OVER_SCROLL_IF_CONTENT_SCROLLS\)/.test(activity) && /setVerticalScrollBarEnabled\(true\)/.test(activity));
+
 (async () => {
   // UI checks need a browser; run them only when playwright is present
   let chromium = null;
