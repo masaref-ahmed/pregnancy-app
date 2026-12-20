@@ -44,10 +44,37 @@ public class ReminderReceiver extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c, code * 10 + action.hashCode() % 10, i, flags);
     }
 
+    /** Builds exactly the same PendingIntent the alarm was scheduled with, so cancel really cancels it. */
+    private static PendingIntent firePi(Context c, int code) {
+        Intent i = new Intent(c, ReminderReceiver.class);
+        i.setAction(ACT_FIRE);
+        i.putExtra("code", code);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(c, code, i, flags);
+    }
+
     private static void cancel(AlarmManager am, Context c, int code) {
-        PendingIntent p = PendingIntent.getBroadcast(c, code, new Intent(c, ReminderReceiver.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
-        am.cancel(p);
+        am.cancel(firePi(c, code));
+        // drop the old medicine's text so a re-used code cannot show a stale name
+        prefs(c).edit().remove("med_name_" + code).remove("med_dose_" + code).remove("med_time_" + code).apply();
+    }
+
+    /** Exact alarm when the OS allows it, best-effort otherwise. */
+    private static void setExact(AlarmManager am, long at, PendingIntent p) {
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= 23) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, at, p);
+            }
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
+        }
     }
 
     /** json: [{"code":1001,"name":"...","dose":"...","time":"09:00"}, ...] */
@@ -88,19 +115,14 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     private static void scheduleAt(Context c, AlarmManager am, int code, int hour, int minute) {
+        prefs(c).edit().putString("med_time_" + code, hour + ":" + minute).apply();
         Calendar cal = Calendar.getInstance();
         cal.set(Calendar.HOUR_OF_DAY, hour);
         cal.set(Calendar.MINUTE, minute);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
         if (cal.getTimeInMillis() <= System.currentTimeMillis()) cal.add(Calendar.DAY_OF_MONTH, 1);
-        Intent i = new Intent(c, ReminderReceiver.class);
-        i.setAction(ACT_FIRE);
-        i.putExtra("code", code);
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent p = PendingIntent.getBroadcast(c, code, i, flags);
-        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, p);
+        setExact(am, cal.getTimeInMillis(), firePi(c, code));
     }
 
     public static void scheduleWater(Context c, int minutes, int fromHour, int toHour, boolean on) {
@@ -202,5 +224,14 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .addAction(new Notification.Action.Builder(null, "خدته", pi(c, code, ACT_TAKEN)).build())
                 .addAction(new Notification.Action.Builder(null, "فوتّه", pi(c, code, ACT_MISSED)).build());
         try { nm.notify(code, b.build()); } catch (Exception ignored) { }
+        // one-shot exact alarms: schedule tomorrow's dose right after this one fires
+        String t = p.getString("med_time_" + code, "");
+        if (t.length() > 0) {
+            String[] hm = t.split(":");
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am != null) {
+                try { scheduleAt(c, am, code, Integer.parseInt(hm[0]), Integer.parseInt(hm[1])); } catch (Exception ignored) { }
+            }
+        }
     }
 }

@@ -120,6 +120,13 @@ function viewScans(){
   return out;
 }
 var pendingScanImg=null;
+/* native camera/gallery result (MainActivity.onActivityResult) */
+window.__picked=function(dataUrl){
+  if(!dataUrl){return;}
+  pendingScanImg=dataUrl;
+  var p=document.getElementById('s-prev');
+  if(p)p.innerHTML='<img src="'+pendingScanImg+'" alt="">';
+};
 function scanList(){
   var arr=scans();
   if(!arr.length) return '<div class="muted">لسه مفيش زيارات متسجلة.</div>';
@@ -379,42 +386,3 @@ function gainCard(){
   return out;
 }
 
-/* ================= daily reminder ================= */
-function reminderState(){
-  var h=9,m=0,on=false;
-  if(typeof Native!=='undefined'&&Native&&Native.reminderInfo){
-    try{var p=Native.reminderInfo().split(':');h=+p[0];m=+p[1];on=(p[2]==='true');}catch(e){}
-  } else {
-    h=S.remH!=null?S.remH:9; m=S.remM!=null?S.remM:0; on=!!S.remOn;
-  }
-  return {h:h,m:m,on:on};
-}
-function reminderCard(){
-  var r=reminderState();
-  var t=pad2(r.h)+':'+pad2(r.m);
-  return '<div class="card" style="padding:16px;margin-bottom:14px">'+
-    '<h3 style="margin:0 0 12px;font-size:15px;font-weight:800">تذكير يومي بالمية والفيتامين</h3>'+
-    '<div class="field"><label>الوقت</label><input id="f-rem" type="time" value="'+t+'"></div>'+
-    '<div style="display:flex;gap:8px">'+
-      '<button class="btn" id="btnRemOn" style="flex:1">'+(r.on?'شغّال · عدّلي':'شغّليه')+'</button>'+
-      (r.on?'<button class="btn ghost" id="btnRemOff" style="flex:0 0 40%">وقّفيه</button>':'')+
-    '</div>'+
-    (nativeOk()?'<div class="hint" style="margin-top:10px">إشعار واحد كل يوم في الوقت ده.</div>':
-      '<div class="hint" style="margin-top:10px">الإشعارات بتشتغل في تطبيق الأندرويد بس.</div>')+
-  '</div>';
-}
-function bindReminder(){
-  var on=document.getElementById('btnRemOn'), off=document.getElementById('btnRemOff');
-  function read(){var v=document.getElementById('f-rem').value||'09:00';var p=v.split(':');return [+p[0],+p[1]];}
-  if(on)on.onclick=function(){
-    var t=read();
-    S.remH=t[0];S.remM=t[1];S.remOn=true;save();
-    if(nativeOk())Native.setReminder(t[0],t[1],true);
-    render();
-  };
-  if(off)off.onclick=function(){
-    S.remOn=false;save();
-    if(nativeOk())Native.setReminder(0,0,false);
-    render();
-  };
-}

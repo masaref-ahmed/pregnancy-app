@@ -8,10 +8,12 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.media.ExifInterface;
 import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -231,6 +233,50 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/app/index.html");
     }
 
+
+    /** Decode at a bounded size so a 12MP camera shot cannot blow the heap. */
+    private Bitmap decodeSampled(Uri uri, int max) throws Exception {
+        BitmapFactory.Options probe = new BitmapFactory.Options();
+        probe.inJustDecodeBounds = true;
+        InputStream in = getContentResolver().openInputStream(uri);
+        BitmapFactory.decodeStream(in, null, probe);
+        if (in != null) in.close();
+        int sample = 1;
+        int big = Math.max(probe.outWidth, probe.outHeight);
+        while (big / sample > max * 2) sample *= 2;
+        BitmapFactory.Options opt = new BitmapFactory.Options();
+        opt.inSampleSize = sample;
+        try {
+            in = getContentResolver().openInputStream(uri);
+            Bitmap bmp = BitmapFactory.decodeStream(in, null, opt);
+            if (in != null) in.close();
+            if (bmp == null) return null;
+            int w = bmp.getWidth(), h = bmp.getHeight();
+            if (w > max || h > max) {
+                float k = Math.min((float) max / w, (float) max / h);
+                Bitmap scaled = Bitmap.createScaledBitmap(bmp, Math.round(w * k), Math.round(h * k), true);
+                if (scaled != bmp) bmp.recycle();
+                bmp = scaled;
+            }
+            return bmp;
+        } catch (OutOfMemoryError oom) {
+            return null;
+        }
+    }
+
+    /** EXIF orientation in degrees, 0 when unknown. */
+    private int exifRotation(Uri uri) {
+        try {
+            InputStream in = getContentResolver().openInputStream(uri);
+            ExifInterface exif = new ExifInterface(in);
+            if (in != null) in.close();
+            int o = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            if (o == ExifInterface.ORIENTATION_ROTATE_90) return 90;
+            if (o == ExifInterface.ORIENTATION_ROTATE_180) return 180;
+            if (o == ExifInterface.ORIENTATION_ROTATE_270) return 270;
+        } catch (Exception ignored) { }
+        return 0;
+    }
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
@@ -247,15 +293,14 @@ public class MainActivity extends Activity {
             return;
         }
         try {
-            InputStream in = getContentResolver().openInputStream(uri);
-            Bitmap src = BitmapFactory.decodeStream(in);
-            if (in != null) in.close();
+            Bitmap src = decodeSampled(uri, 1000);
             if (src == null) throw new Exception("no bitmap");
-            int max = 1000;
-            int w = src.getWidth(), h = src.getHeight();
-            if (w > max || h > max) {
-                float k = Math.min((float) max / w, (float) max / h);
-                src = Bitmap.createScaledBitmap(src, Math.round(w * k), Math.round(h * k), true);
+            int rot = exifRotation(uri);
+            if (rot != 0) {
+                Matrix mtx = new Matrix();
+                mtx.postRotate(rot);
+                Bitmap rotated = Bitmap.createBitmap(src, 0, 0, src.getWidth(), src.getHeight(), mtx, true);
+                if (rotated != src) { src.recycle(); src = rotated; }
             }
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             src.compress(Bitmap.CompressFormat.JPEG, 82, bos);
