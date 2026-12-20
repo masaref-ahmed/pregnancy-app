@@ -121,6 +121,24 @@ function viewScans(){
   return out;
 }
 var pendingScanImg=null;
+var scanImgCache={};
+function scanSrc(v){
+  if(!v) return '';
+  if(v.img) return v.img;
+  if(v.imgPath) return scanImgCache[v.imgPath]||'';
+  return '';
+}
+function loadScanImages(){
+  if(typeof Native==='undefined'||!Native||!Native.readScanImage) return;
+  var changed=false;
+  scans().forEach(function(v){
+    if(v.imgPath&&!scanImgCache[v.imgPath]){
+      try{var d=Native.readScanImage(v.imgPath); if(d){scanImgCache[v.imgPath]=d;changed=true;}}catch(e){}
+    }
+  });
+  if(changed) render();
+}
+
 /* native camera/gallery result (MainActivity.onActivityResult) */
 window.__picked=function(dataUrl){
   if(!dataUrl){return;}
@@ -133,12 +151,13 @@ function scanList(){
   if(!arr.length) return '<div class="muted">لسه مفيش زيارات متسجلة.</div>';
   return arr.map(function(v,i){
     return '<div class="lrow"><div class="tx"><b>'+esc(v.note||'زيارة')+'</b><span>'+fmtDate(parseISO(v.d))+'</span></div>'+
-      (v.img?'<button class="thumb" data-scanimg="'+i+'"><img src="'+v.img+'" alt=""></button>':'')+
+      (scanSrc(v)?'<button class="thumb" data-scanimg="'+i+'"><img src="'+scanSrc(v)+'" alt=""></button>':'')+
       '<button class="del" data-scandel="'+i+'" aria-label="حذف">×</button></div>';
   }).join('');
 }
 function bindScans(){
   pendingScanImg=null;
+  loadScanImages();
   function hook(id){
     var el=document.getElementById(id); if(!el)return;
     el.onchange=function(){
@@ -168,12 +187,23 @@ function bindScans(){
     var note=document.getElementById('s-note').value.trim();
     if(!d){err.textContent='اختاري التاريخ.';err.style.display='block';return;}
     if(!note&&!pendingScanImg){err.textContent='اكتبي ملاحظة أو ضيفي صورة.';err.style.display='block';return;}
-    scans().unshift({id:'s'+nowTs(),d:d,note:note,img:pendingScanImg||''});
+    var rec={id:'s'+nowTs(),d:d,note:note,img:'',imgPath:''};
+    if(pendingScanImg){
+      var saved='';
+      try{ if(typeof Native!=='undefined'&&Native&&Native.saveScanImage) saved=Native.saveScanImage(pendingScanImg,'scan-'+rec.id); }catch(e){}
+      if(saved){ rec.imgPath=saved; scanImgCache[saved]=pendingScanImg; }
+      else { rec.img=pendingScanImg; }
+    }
+    scans().unshift(rec);
     if(scans().length>40)scans().length=40;
     save();render();
   };
 }
-function scanDel(i){scans().splice(i,1);save();render();}
+function scanDel(i){
+  var v=scans()[i];
+  if(v&&v.imgPath){ try{ if(typeof Native!=='undefined'&&Native&&Native.deleteScanImage) Native.deleteScanImage(v.imgPath); }catch(e){} delete scanImgCache[v.imgPath]; }
+  scans().splice(i,1);save();render();
+}
 function showImg(src){
   var o=document.createElement('div');
   o.className='overlay';

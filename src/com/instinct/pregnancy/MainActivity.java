@@ -69,6 +69,53 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String saveScanImage(String base64, String name) {
+            try {
+                File dir = new File(getFilesDir(), "scans");
+                if (!dir.exists()) dir.mkdirs();
+                String safe = safeFileName(name);
+                if (!safe.contains(".")) safe = safe + ".jpg";
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                File f = new File(dir, safe);
+                FileOutputStream out = new FileOutputStream(f);
+                out.write(bytes);
+                out.close();
+                return f.getAbsolutePath();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String readScanImage(String path) {
+            try {
+                if (path == null || path.length() == 0) return "";
+                File dir = new File(getFilesDir(), "scans");
+                File f = new File(path);
+                if (!f.getCanonicalPath().startsWith(dir.getCanonicalPath())) return "";
+                if (!f.exists() || f.length() > 8L * 1024 * 1024) return "";
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+                in.close();
+                return "data:image/jpeg;base64," + Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void deleteScanImage(String path) {
+            try {
+                File dir = new File(getFilesDir(), "scans");
+                File f = new File(path == null ? "" : path);
+                if (f.getCanonicalPath().startsWith(dir.getCanonicalPath()) && f.exists()) f.delete();
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
         public void shareFile(String base64, String mime, String name, String text) {
             try {
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);

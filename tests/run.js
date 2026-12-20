@@ -122,6 +122,13 @@ ok('21c the delete button is a 40px tap target', /\.del\{width:40px;height:40px/
 ok('21d no horizontal scrolling on narrow screens', /overflow-x:hidden/.test(indexHtml) && /max-width:340px/.test(indexHtml));
 ok('21e the water screen has a working cup counter', /cupsToday/.test(read('assets/app/tools3.js')) && /btnCup/.test(read('assets/app/tools3.js')));
 
+
+ok('17a scan images are written to files, not into the saved state', /saveScanImage/.test(activity) && /getFilesDir\(\), \"scans\"/.test(activity));
+ok('17b the app stores only the file path on a scan', /imgPath/.test(t2) && /Native\.saveScanImage/.test(t2));
+ok('17c stored images are read back through the bridge', /readScanImage/.test(activity) && /loadScanImages/.test(t2));
+ok('17d deleting a scan deletes its file', /deleteScanImage/.test(activity) && /deleteScanImage\(v\.imgPath\)/.test(t2));
+ok('17e reading a path outside the scans dir is refused', /startsWith\(dir\.getCanonicalPath\(\)\)/.test(activity));
+
 (async () => {
   // UI checks need a browser; run them only when playwright is present
   let chromium = null;
