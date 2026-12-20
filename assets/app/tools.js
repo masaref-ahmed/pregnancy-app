@@ -221,7 +221,12 @@ function spark(points,color){
 function viewVitals(){
   var lw=S.weights.length?S.weights[S.weights.length-1]:null;
   var lb=S.bps.length?S.bps[S.bps.length-1]:null;
-  var out='<div class="sub-head"><h1>الوزن والضغط</h1></div>'+gainCard();
+  var out='<div class="sub-head"><h1>الوزن والضغط</h1></div>';
+  if(lb&&(+lb.s>=140||+lb.di>=90)){
+    out+='<div class="banner danger"><b>الضغط اللي سجلتيه عالي: '+num(lb.s)+'/'+num(lb.di)+'</b>'+
+      '<span>قراءة ١٤٠/٩٠ أو أعلى محتاجة إن الدكتور يشوفها بسرعة، لأنها ممكن تكون من علامات تسمم الحمل. لو معاها صداع شديد أو زغللة أو ألم تحت الضلوع أو تورم مفاجئ، روحي للطوارئ فورًا.</span></div>';
+  }
+  out+=gainCard();
   out+='<div class="stats">'+
     '<div class="stat"><b>'+(lw?num(lw.kg,1)+' كجم':'—')+'</b><span>آخر وزن</span><small>'+(lw?fmtDate(parseISO(lw.d)):'لسه مفيش')+'</small></div>'+
     '<div class="stat"><b>'+(lb?num(lb.s)+'/'+num(lb.di):'—')+'</b><span>آخر ضغط</span><small>'+(lb?fmtDate(parseISO(lb.d)):'لسه مفيش')+'</small></div></div>';

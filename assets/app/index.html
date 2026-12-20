@@ -12,20 +12,20 @@
   --shadow:0 10px 30px rgba(0,0,0,.06);
 }
 html[data-theme="a"]{
-  --bg:#FBF4EF; --card:#FFFFFF; --card2:#FDF1EB; --text:#3B2A24; --muted:#A08A7E;
-  --accent:#E08A6F; --accent-2:#C96B4E; --accent-soft:#F8DFD5; --line:#F0E3DA;
+  --bg:#FBF4EF; --card:#FFFFFF; --card2:#FDF1EB; --text:#3B2A24; --muted:#6F5A4E;
+  --accent:#B4552F; --accent-2:#9C4526; --accent-soft:#F8DFD5; --line:#F0E3DA;
   --danger:#C0392B; --danger-soft:#FBE7E3; --danger-line:#F3C9C1; --chip:#FDF1EB;
   --shadow:0 10px 30px rgba(120,70,50,.10);
 }
 html[data-theme="b"]{
   --bg:#171114; --card:#241A1E; --card2:#2C2025; --text:#F4EAE5; --muted:#A79189;
-  --accent:#D9B36C; --accent-2:#C79E55; --accent-soft:#3A2C21; --line:#3A2B30;
+  --accent:#8A6A24; --accent-2:#6F5418; --accent-soft:#3A2C21; --line:#3A2B30;
   --danger:#E2685C; --danger-soft:#3A1E1C; --danger-line:#5A2A26; --chip:#2C2025;
   --shadow:0 10px 30px rgba(0,0,0,.35);
 }
 html[data-theme="c"]{
-  --bg:#EFF4F2; --card:#FFFFFF; --card2:#F1F6F5; --text:#17221F; --muted:#6C807B;
-  --accent:#128C7E; --accent-2:#0C6F63; --accent-soft:#D9EEE9; --line:#E3EDEA;
+  --bg:#EFF4F2; --card:#FFFFFF; --card2:#F1F6F5; --text:#17221F; --muted:#4C605B;
+  --accent:#0B6E62; --accent-2:#07564C; --accent-soft:#D9EEE9; --line:#E3EDEA;
   --danger:#C0392B; --danger-soft:#FBE7E3; --danger-line:#F3C9C1; --chip:#F1F6F5;
   --shadow:0 10px 30px rgba(20,60,55,.08);
 }
@@ -216,7 +216,7 @@ html[data-theme="b"] .hero .fav{background:rgba(36,26,30,.82);color:#F4EAE5}
 .tag{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .tag.ok{background:var(--accent-soft);color:var(--accent-2)}
 .tag.warn{background:var(--danger-soft);color:var(--danger)}
-.del{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:16px;line-height:1;cursor:pointer;flex:0 0 auto}
+.del{width:40px;height:40px;min-width:40px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:16px;line-height:1;cursor:pointer;flex:0 0 auto}
 .ctab{width:100%;border-collapse:collapse;font-size:13px}
 .ctab th{font-size:11px;color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 .ctab td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -250,6 +250,9 @@ html[data-theme="b"] .hero .fav{background:rgba(36,26,30,.82);color:#F4EAE5}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chipx{background:var(--accent-soft);color:var(--accent-2);border:0;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .pctchip{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--accent-2);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
+html,body{overflow-x:hidden}
+.stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+@media (max-width:340px){.stats{grid-template-columns:1fr 1fr}.row .tx span{font-size:12px}}
 </style>
 </head>
 <body>
@@ -302,7 +305,7 @@ var route='home', curWeek=null;
 var AR='٠١٢٣٤٥٦٧٨٩';
 function rng(a,b){return 'من '+num(a)+' لـ '+num(b);}
 function ar(x){return String(x).replace(/[0-9]/g,function(d){return AR[+d];});}
-function num(x,dec){var v=(dec||0)===0?String(Math.round(x)):x.toFixed(dec);return ar(v);}
+function num(x,dec){var v=(dec||0)===0?String(Math.round(x)):x.toFixed(dec);v=String(v).replace('.','\u066B');return ar(v);}
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function fmtDate(d){return ar(d.getDate())+' '+MONTHS[d.getMonth()]+' '+ar(d.getFullYear());}
@@ -550,7 +553,7 @@ function viewHome(){
   '<div class="hero">'+imgSlot(w,d.fruit_ar)+
     '<div class="pill">'+len+' · '+wt+'</div>'+
   '</div>'+
-  '<div class="countdown"><div><div class="big">'+(left===null?'—':(left>=0?'فاضل '+num(left)+' يوم':'فات الموعد بـ'+num(-left)+' يوم'))+'</div>'+
+  '<div class="countdown"><div><div class="big">'+(left===null?'—':(left>=0?'فاضل '+num(left)+' يوم':'فات الموعد بـ '+num(-left)+' يوم'))+'</div>'+
     '<div class="pctchip">إتمام الحمل '+num(pct)+'٪</div></div>'+
     '<div class="meta">'+(e?'الموعد المتوقع<br><b>'+fmtDate(e)+'</b>':'حدّدي تاريخ آخر دورة')+'</div></div>'+
   '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+

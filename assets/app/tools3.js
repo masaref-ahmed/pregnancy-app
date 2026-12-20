@@ -120,6 +120,10 @@ function viewMeds(){
     '<div class="field" style="display:flex;gap:10px">'+
       '<div style="flex:1"><label>من الساعة</label><input id="w-from" type="number" inputmode="numeric" min="0" max="23" value="'+(S.waterFrom!=null?S.waterFrom:8)+'"></div>'+
       '<div style="flex:1"><label>لحد الساعة</label><input id="w-to" type="number" inputmode="numeric" min="0" max="23" value="'+(S.waterTo!=null?S.waterTo:22)+'"></div></div>'+
+    '<div class="row" style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'+
+      '<button class="btn ghost" id="btnCup" style="flex:1">+ كوباية</button>'+
+      '<div style="flex:1;text-align:center"><b style="font-size:20px">'+num(cupsToday())+'</b><div class="hint">من '+num(S.waterCups||8)+' النهاردة</div></div>'+
+    '</div>'+
     '<div id="w-err" style="display:none;color:#B42318;font-size:13px;font-weight:700;margin:0 0 8px"></div>'+
     '<div style="display:flex;gap:8px">'+
       '<button class="btn" id="btnWaterOn" style="flex:1">'+(S.waterOn?'شغّال · احفظي التعديل':'شغّلي التذكير')+'</button>'+
@@ -133,6 +137,11 @@ function viewMeds(){
     '</div>';
   out+='<div class="note">التطبيق بينبهك في المواعيد اللي إنتي كتبتيها بس. مش بيحسب جرعات ولا بيدي نصايح دوا. أي سؤال عن الدوا أو الجرعة، اسألي دكتورك أو الصيدلي.</div>';
   return out;
+}
+function cupsToday(){
+  var d=new Date().toISOString().slice(0,10);
+  if(!S.waterLog||S.waterLog.d!==d) return 0;
+  return S.waterLog.n||0;
 }
 function bindMeds(){
   var add=document.getElementById('btnAddTime');
@@ -166,6 +175,12 @@ function bindMeds(){
   var cancel=document.getElementById('btnCancelMed');
   if(cancel)cancel.onclick=function(){medEdit=null;medTimes=[];render();};
 
+  var cup=document.getElementById('btnCup');
+  if(cup)cup.onclick=function(){
+    var d=new Date().toISOString().slice(0,10);
+    if(!S.waterLog||S.waterLog.d!==d){S.waterLog={d:d,n:0};}
+    S.waterLog.n=(S.waterLog.n||0)+1; save(); render();
+  };
   var won=document.getElementById('btnWaterOn');
   if(won)won.onclick=function(){
     var cups=+document.getElementById('w-cups').value||8;

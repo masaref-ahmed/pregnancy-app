@@ -111,6 +111,17 @@ ok('18c build paths are overridable instead of hardcoded', /JAVA_HOME:-/.test(bu
 ok('18d versionCode increments on every build', /version\.code/.test(buildSh));
 ok('18e git ignores the keystore, the password file and build output', /\.jks/.test(read('.gitignore')) && /\.keystore\.pass/.test(read('.gitignore')));
 
+
+// ---- part 4: design and UX (19-21) ----
+ok('19a muted text is darker on the light themes', /--muted:#6F5A4E/.test(indexHtml) && /--muted:#4C605B/.test(indexHtml));
+ok('19b accent is dark enough for white button text', /--accent:#B4552F/.test(indexHtml) && /--accent:#0B6E62/.test(indexHtml) && /--accent:#8A6A24/.test(indexHtml));
+ok('20 a reading of 140/90 or higher shows a pre-eclampsia warning', /140\|\|\+lb\.di>=90/.test(read('assets/app/tools.js')) && /تسمم الحمل/.test(read('assets/app/tools.js')));
+ok('21a Arabic decimal separator in numbers', /\\u066B/.test(indexHtml));
+ok('21b the overdue line has a space before the number', /فات الموعد بـ '\+num/.test(indexHtml));
+ok('21c the delete button is a 40px tap target', /\.del\{width:40px;height:40px/.test(indexHtml));
+ok('21d no horizontal scrolling on narrow screens', /overflow-x:hidden/.test(indexHtml) && /max-width:340px/.test(indexHtml));
+ok('21e the water screen has a working cup counter', /cupsToday/.test(read('assets/app/tools3.js')) && /btnCup/.test(read('assets/app/tools3.js')));
+
 (async () => {
   // UI checks need a browser; run them only when playwright is present
   let chromium = null;
