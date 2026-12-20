@@ -96,7 +96,8 @@ const t2 = read('assets/app/tools2.js');
 ok('13a the doctor PDF paginates instead of using a fixed two pages', /function pdfPages\(\)/.test(t2) && !/var pages=\[pdfPage1\(\),pdfPage2\(\)\]/.test(t2));
 ok('13b rows spill onto a continuation page before the paper ends', /if\(y\+need>Y_LIMIT\)\{ flush\(false\); \}/.test(t2));
 ok('13c every page gets a page-number footer', /num\(k\+1\)/.test(t2) && /num\(total\)/.test(t2));
-ok('13d canvas notes are drawn without HTML escaping', !/esc\(v\.note/.test(t2) && /String\(v\.note\|\|/.test(t2));
+const pdfFn = (t2.split('function pdfPages()')[1] || '').split('function wrapText')[0];
+ok('13d the PDF canvas draws notes without HTML escaping', !/esc\(/.test(pdfFn) && /String\(v\.note\|\|/.test(pdfFn));
 
 (async () => {
   // UI checks need a browser; run them only when playwright is present
