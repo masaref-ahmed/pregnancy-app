@@ -4,6 +4,8 @@ import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.provider.OpenableColumns;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 
@@ -19,7 +21,20 @@ public class ShareProvider extends ContentProvider {
     }
 
     @Override public boolean onCreate() { return true; }
-    @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
+    @Override public Cursor query(Uri u, String[] projection, String sel, String[] args, String order) {
+        String name = u.getLastPathSegment();
+        File f = new File(getContext().getCacheDir(), name == null ? "" : name);
+        if (projection == null) projection = new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
+        MatrixCursor c = new MatrixCursor(projection, 1);
+        Object[] row = new Object[projection.length];
+        for (int i = 0; i < projection.length; i++) {
+            if (OpenableColumns.DISPLAY_NAME.equals(projection[i])) row[i] = name;
+            else if (OpenableColumns.SIZE.equals(projection[i])) row[i] = f.length();
+            else row[i] = null;
+        }
+        c.addRow(row);
+        return c;
+    }
     @Override public String getType(Uri u) {
         String n = u.getLastPathSegment();
         if (n != null && n.endsWith(".pdf")) return "application/pdf";

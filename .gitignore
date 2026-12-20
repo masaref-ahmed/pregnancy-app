@@ -1,6 +1,6 @@
 build/
 qa/
-keystore.jks
 *.jks
 *.apk
+.keystore.pass
 node_modules/

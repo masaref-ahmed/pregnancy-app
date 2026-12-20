@@ -72,7 +72,8 @@ public class MainActivity extends Activity {
         public void shareFile(String base64, String mime, String name, String text) {
             try {
                 byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
-                File f = new File(getCacheDir(), name);
+                String safe = safeFileName(name);
+                File f = new File(getCacheDir(), safe);
                 FileOutputStream out = new FileOutputStream(f);
                 out.write(bytes);
                 out.close();
@@ -155,6 +156,17 @@ public class MainActivity extends Activity {
         }
     }
 
+
+    /** Only a plain file name ever reaches the cache dir. */
+    static String safeFileName(String name) {
+        String n = name == null ? "" : name;
+        n = n.replaceAll(".*[/\\\\]", "");
+        n = n.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (n.length() == 0 || n.equals(".") || n.equals("..")) n = "share.bin";
+        if (n.length() > 64) n = n.substring(n.length() - 64);
+        return n;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -177,7 +189,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         if (Build.VERSION.SDK_INT >= 16) {
             s.setAllowFileAccessFromFileURLs(true);
-            s.setAllowUniversalAccessFromFileURLs(true);
+            s.setAllowUniversalAccessFromFileURLs(false);
         }
 
         web.setWebViewClient(new WebViewClient() {

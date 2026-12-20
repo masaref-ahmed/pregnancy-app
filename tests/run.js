@@ -99,6 +99,18 @@ ok('13c every page gets a page-number footer', /num\(k\+1\)/.test(t2) && /num\(t
 const pdfFn = (t2.split('function pdfPages()')[1] || '').split('function wrapText')[0];
 ok('13d the PDF canvas draws notes without HTML escaping', !/esc\(/.test(pdfFn) && /String\(v\.note\|\|/.test(pdfFn));
 
+
+// ---- part 3: security and build (16-18) ----
+const buildSh = read('build.sh');
+ok('16a universal file access from file:// is off', /setAllowUniversalAccessFromFileURLs\(false\)/.test(activity) && !/setAllowUniversalAccessFromFileURLs\(true\)/.test(activity));
+ok('16b shared file names are sanitised', /safeFileName/.test(activity));
+ok('16c ShareProvider.query returns OpenableColumns', /MatrixCursor/.test(read('src/com/instinct/pregnancy/ShareProvider.java')));
+ok('18a the keystore password is not in build.sh or README', !/pregapp2026/.test(buildSh) && !/pregapp2026/.test(read('README.md')));
+ok('18b the build fails instead of creating a new keystore', /exit 1/.test(buildSh) && !/keytool -genkeypair/.test(buildSh));
+ok('18c build paths are overridable instead of hardcoded', /JAVA_HOME:-/.test(buildSh) && /ANDROID_SDK:-/.test(buildSh));
+ok('18d versionCode increments on every build', /version\.code/.test(buildSh));
+ok('18e git ignores the keystore, the password file and build output', /\.jks/.test(read('.gitignore')) && /\.keystore\.pass/.test(read('.gitignore')));
+
 (async () => {
   // UI checks need a browser; run them only when playwright is present
   let chromium = null;
