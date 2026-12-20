@@ -279,7 +279,22 @@ var DEF={name:'',lmp:'',scanDate:'',scanW:0,scanD:0,theme:'a',doctor:'',hospital
 var BRIDGE=(typeof Android!=='undefined'&&Android&&Android.loadState)?Android:null;
 var S=load();
 function rawLoad(){try{return BRIDGE?BRIDGE.loadState():localStorage.getItem(LS);}catch(e){return null;}}
-function load(){var o={};try{o=JSON.parse(rawLoad()||'{}')||{};}catch(e){o={};}var r={},k;for(k in DEF)r[k]=DEF[k];for(k in o)if(o.hasOwnProperty(k))r[k]=o[k];return r;}
+function load(){var o={};try{o=JSON.parse(rawLoad()||'{}')||{};}catch(e){o={};}var r={},k;for(k in DEF)r[k]=DEF[k];for(k in o)if(o.hasOwnProperty(k))r[k]=o[k];return sanitize(r);}
+function sanitize(r){
+  ['kicks','contra','weights','bps','scans','meds','checklistCustom'].forEach(function(k){ if(!Array.isArray(r[k])) r[k]=[]; });
+  if(!r.checklist||typeof r.checklist!=='object'||Array.isArray(r.checklist)) r.checklist={};
+  if(r.checklist['bag']){ r.checklist['baby_bag']=r.checklist['baby_bag']||r.checklist['bag']; r.checklist['hosp_bag']=r.checklist['hosp_bag']||r.checklist['bag']; delete r.checklist['bag']; }
+  if(!r.medLog||typeof r.medLog!=='object'||Array.isArray(r.medLog)) r.medLog={};
+  r.kicks=r.kicks.filter(function(x){return x&&typeof x==='object'&&typeof x.n==='number';});
+  r.contra=r.contra.filter(function(x){return x&&typeof x==='object'&&typeof x.sec==='number';});
+  r.weights=r.weights.filter(function(x){return x&&typeof x==='object'&&isFinite(parseFloat(x.kg));});
+  r.bps=r.bps.filter(function(x){return x&&typeof x==='object'&&isFinite(parseInt(x.s,10))&&isFinite(parseInt(x.di,10));});
+  r.scans=r.scans.filter(function(x){return x&&typeof x==='object';});
+  r.meds=r.meds.filter(function(x){return x&&typeof x==='object'&&Array.isArray(x.times)&&x.times.length;});
+  if(r.kickActive&&(!Array.isArray(r.kickActive.moves)||!isFinite(r.kickActive.start))) r.kickActive=null;
+  if(r.contraActive&&!isFinite(r.contraActive.start)) r.contraActive=null;
+  return r;
+}
 function save(){var v=JSON.stringify(S);try{if(BRIDGE)BRIDGE.saveState(v);else localStorage.setItem(LS,v);}catch(e){}}
 var route='home', curWeek=null;
 
@@ -351,20 +366,45 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 function eddLMP(){return S.lmp?addDays(parseISO(S.lmp),280):null;}
-function eddScan(){if(!S.scanDate)return null;var ga=(+S.scanW||0)*7+(+S.scanD||0);return addDays(parseISO(S.scanDate),280-ga);}
+function eddScan(){if(!S.scanDate)return null;var ga=(+S.scanW||0)*7+(+S.scanD||0);if(!ga)return null;return addDays(parseISO(S.scanDate),280-ga);}
 function effectiveLMP(){
-  var es=eddScan(); if(es) return addDays(es,-280);
+  var el=eddLMP(), es=eddScan();
+  if(es){
+    // re-date only when the scan disagrees with the period by more than a week
+    if(!el || Math.abs(diffDays(el,es))>7) return addDays(es,-280);
+  }
   return S.lmp?parseISO(S.lmp):null;
 }
 function gaDays(){var l=effectiveLMP();if(!l)return null;return Math.max(0,diffDays(l,today()));}
 function edd(){var es=eddScan();if(es)return es;return eddLMP();}
+function weekAtDate(v){
+  var l=effectiveLMP(); if(!l||!v) return null;
+  var d=parseISO(v); if(isNaN(d.getTime())) return null;
+  var g=diffDays(l,d); if(g<0) return null;
+  return Math.min(40,Math.max(1,Math.floor(g/7)));
+}
 function curWeekNo(){var g=gaDays();if(g===null)return 1;return Math.min(40,Math.max(1,Math.floor(g/7)));}
 function weekObj(n){var ws=window.PREG_DATA.weeks;for(var i=0;i<ws.length;i++){if(ws[i].week===n)return ws[i];}return ws[0];}
 function triLabel(t){return t===1?'التلت الأول':t===2?'التلت التاني':t===3?'التلت التالت':'بداية الحمل';}
 function lengthTxt(w){if(w.length_mm==null)return '—';var mm=w.length_mm;return mm>=200?num(mm/10,1)+' سم':num(mm)+' مم';}
 function weightTxt(w){if(w.weight_g==null)return '—';return num(w.weight_g)+' جم';}
 function fixBidi(s){return String(s==null?'':s).replace(/([٠-٩0-9٫.]+)\s*[–—-]\s*([٠-٩0-9٫.]+)/g,'من $1 لـ $2');}
-function esc(s){return fixBidi(String(s==null?'':s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function dataText(s){return fixBidi(s);}
+function checkLmp(v){
+  if(!v) return '';
+  var d=parseISO(v); if(isNaN(d.getTime())) return 'تاريخ آخر دورة مش مفهوم. اختاري التاريخ من التقويم.';
+  var diff=diffDays(d,today());
+  if(diff<0) return 'تاريخ آخر دورة في المستقبل. اختاري تاريخ صح.';
+  if(diff>300) return 'تاريخ آخر دورة أقدم من ٣٠٠ يوم. راجعي التاريخ أو استخدمي تاريخ السونار.';
+  return '';
+}
+function checkProfile(wKg,hCm){
+  var w=parseFloat(wKg), h=parseFloat(hCm);
+  if(wKg!=='' && (isNaN(w)||w<30||w>200)) return 'الوزن قبل الحمل لازم يبقى بين ٣٠ و٢٠٠ كجم.';
+  if(hCm!=='' && (isNaN(h)||h<120||h>220)) return 'الطول لازم يبقى بين ١٢٠ و٢٢٠ سم.';
+  return '';
+}
 function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme||'a');}
 
 function fruitEmoji(name){
@@ -726,6 +766,7 @@ function bindSetup(){
     S.scanW=+document.getElementById('f-scanw').value||0;
     S.scanD=+document.getElementById('f-scand').value||0;
     if(!S.lmp&&!S.scanDate){alert('محتاجة تاريخ آخر دورة أو تاريخ السونار عشان نحسب الأسبوع.');return;}
+    if(S.lmp){ var lmpErr=checkLmp(S.lmp); if(lmpErr){alert(lmpErr);return;} }
     save();route='home';render();
   };
 }
@@ -739,6 +780,8 @@ function bindSettings(){
     S.scanD=+document.getElementById('f-scand').value||0;
     var pk=document.getElementById('f-prekg'), ht=document.getElementById('f-height');
     if(pk)S.preWeight=pk.value; if(ht)S.heightCm=ht.value;
+    var perr=checkProfile(S.preWeight,S.heightCm);
+    if(perr){alert(perr);return;}
     save();render();
   };
   bindReminder();

@@ -120,6 +120,7 @@ function viewMeds(){
     '<div class="field" style="display:flex;gap:10px">'+
       '<div style="flex:1"><label>من الساعة</label><input id="w-from" type="number" inputmode="numeric" min="0" max="23" value="'+(S.waterFrom!=null?S.waterFrom:8)+'"></div>'+
       '<div style="flex:1"><label>لحد الساعة</label><input id="w-to" type="number" inputmode="numeric" min="0" max="23" value="'+(S.waterTo!=null?S.waterTo:22)+'"></div></div>'+
+    '<div id="w-err" style="display:none;color:#B42318;font-size:13px;font-weight:700;margin:0 0 8px"></div>'+
     '<div style="display:flex;gap:8px">'+
       '<button class="btn" id="btnWaterOn" style="flex:1">'+(S.waterOn?'شغّال · احفظي التعديل':'شغّلي التذكير')+'</button>'+
       (S.waterOn?'<button class="btn ghost" id="btnWaterOff" style="flex:0 0 38%">وقّفيه</button>':'')+'</div>'+
@@ -172,6 +173,8 @@ function bindMeds(){
     var unit=document.getElementById('w-unit').value||'h';
     var from=Math.max(0,Math.min(23,+document.getElementById('w-from').value||0));
     var to=Math.max(0,Math.min(23,+document.getElementById('w-to').value||0));
+    var minutes=unit==='m'?every:every*60;
+    if(minutes<15){var we=document.getElementById('w-err');if(we){we.textContent='أقل مدة للتذكير ١٥ دقيقة.';we.style.display='block';}return;}
     if(every<1){every=1;}
     S.waterCups=cups; S.waterEvery=every; S.waterUnit=unit; S.waterFrom=from; S.waterTo=to; S.waterOn=true; save();
     if(nativeOk())Native.setWater(unit==='m'?every:every*60, from, to, true);

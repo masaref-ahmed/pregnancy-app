@@ -70,6 +70,27 @@ ok('6a minSdk is 23 or higher', /minSdkVersion="(\d+)"/.test(manifest) && Number
 ok('v1 versionCode is bumped above 1', Number((manifest.match(/versionCode="(\d+)"/) || [0, '1'])[1]) > 1);
 ok('v2 android:allowBackup is false', /allowBackup="false"/.test(manifest));
 
+
+// ---- part 2: logic fixes (7-15) ----
+const indexHtml = read('assets/app/index.html');
+const tools = read('assets/app/tools.js');
+
+ok('7a a scan with no weeks does not change the due date', /function eddScan\(\)\{if\(!S\.scanDate\)return null;[^}]*if\(!ga\)return null;/.test(indexHtml));
+ok('7b re-dating only when the scan differs from the period by more than 7 days', /Math\.abs\(diffDays\(el,es\)\)>7/.test(indexHtml));
+ok('8a esc() no longer rewrites digit ranges', !/function esc\(s\)\{return fixBidi/.test(indexHtml));
+ok('8b the bidi fix survives as dataText() for dataset strings', /function dataText\(s\)\{return fixBidi\(s\);\}/.test(indexHtml));
+ok('9a contraction stats only look at the last two hours', /now-c\.s<=2\*60\*60\*1000/.test(tools));
+ok('9b 5-1-1 needs an hour of sustained pattern', /span>=60\*60\*1000/.test(tools));
+ok('10 gain card compares the reading against the week it was taken', /weekAtDate\(lw\.d\)/.test(read('assets/app/tools2.js')));
+ok('11 checklist ids are unique', /baby_bag/.test(tools) && /hosp_bag/.test(tools) && !/\['bag',/.test(tools));
+ok('11b the old saved "bag" tick is migrated', /r\.checklist\['bag'\]/.test(indexHtml));
+ok('12a the week card follows the opened week', /curWeek&&curWeek>=1&&curWeek<=40/.test(read('assets/app/tools2.js')));
+ok('12b crown-heel wording only from week 20', /n>=20[\s\S]{0,160}من الراس للكعب/.test(read('assets/app/tools2.js')));
+ok('14a a future or 300+ day old period date is refused', /checkLmp/.test(indexHtml) && /أقدم من ٣٠٠ يوم/.test(indexHtml));
+ok('14b implausible pre-pregnancy weight/height is refused', /checkProfile/.test(indexHtml) && /بين ٣٠ و٢٠٠/.test(indexHtml));
+ok('14c water reminder under 15 minutes is refused', /أقل مدة للتذكير ١٥ دقيقة/.test(read('assets/app/tools3.js')));
+ok('15 corrupt stored state is sanitised on load', /function sanitize\(r\)/.test(indexHtml) && /sanitize\(r\);/.test(indexHtml));
+
 (async () => {
   // UI checks need a browser; run them only when playwright is present
   let chromium = null;

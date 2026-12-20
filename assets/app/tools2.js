@@ -25,7 +25,7 @@ function viewCard(){
   return '<div class="sub-head"><h1>كارت الأسبوع</h1></div>'+
   '<div class="block" style="padding:12px"><canvas id="cardCv" style="width:100%;border-radius:16px;display:block;background:var(--card2)"></canvas></div>'+
   '<button class="btn" id="btnShareCard">شاركي الكارت</button>'+
-  '<div class="note">الكارت بيتولد من بيانات الأسبوع اللي إنتي فيه دلوقتي. لو حبيتي تعملي كارت أسبوع تاني، افتحي الأسبوع من «الأسابيع» وبعدها «كارت الأسبوع».</div>';
+  '<div class="note">الكارت بيتولد من الأسبوع اللي فتحتيه. من غير ما تفتحي أسبوع، بياخد أسبوعك الحالي.</div>';
 }
 function cardText(n,w){
   var f=(weekMap(n)||{}).fruit_ar||'';
@@ -71,7 +71,8 @@ function drawWeekCard(cv,n){
     ctx.fillText((weekMap(n)&&weekMap(n).fruit_ar)?('بحجم '+weekMap(n).fruit_ar):'بداية الحمل',W-320,by+110);
     ctx.fillStyle=accent2; ctx.font='800 44px Cairo'; ctx.fillText(lengthTxt(w),W-320,by+166);
     ctx.fillStyle=text; ctx.font='700 30px Cairo'; ctx.fillText(weightTxt(w),W-320,by+214);
-    ctx.fillStyle=muted; ctx.font='600 24px Cairo'; ctx.fillText('الطول من الراس للكعب',W-320,by+246);
+    if(n>=20){ ctx.fillStyle=muted; ctx.font='600 24px Cairo'; ctx.fillText('الطول من الراس للكعب',W-320,by+246); }
+    else { ctx.fillStyle=muted; ctx.font='600 24px Cairo'; ctx.fillText('الطول من الراس للمقعد',W-320,by+246); }
 
     var ry=1240;
     ctx.fillStyle=line; rr(ctx,80,ry,W-160,16,8); ctx.fill();
@@ -85,7 +86,7 @@ function drawWeekCard(cv,n){
 }
 function bindCard(){
   var cv=document.getElementById('cardCv'); if(!cv)return;
-  var n=curWeekNo();
+  var n=(curWeek&&curWeek>=1&&curWeek<=40)?curWeek:curWeekNo();
   drawWeekCard(cv,n).then(function(){
     var b=document.getElementById('btnShareCard');
     if(b)b.onclick=function(){
@@ -367,8 +368,9 @@ function gainCard(){
   if(!info) return '<div class="block"><h3>الزيادة الصحية في الوزن</h3>'+
     '<div class="muted">عشان نحسب الزيادة الصحية، محتاجين وزنك وطولك قبل الحمل. حطيهم في الإعدادات وهنحسبها على طول.</div>'+
     '<button class="btn ghost" style="margin-top:12px" data-go="settings">افتحي الإعدادات</button></div>';
-  var g=gainRange(curWeekNo());
   var lw=S.weights.length?S.weights[S.weights.length-1]:null;
+  var wAt=lw?weekAtDate(lw.d):null;
+  var g=gainRange(wAt||curWeekNo());
   var gain=lw?(lw.kg-parseFloat(S.preWeight)):null;
   var status='', cls='';
   if(gain!==null){
@@ -380,7 +382,7 @@ function gainCard(){
     (status?'<span class="tag '+cls+'">'+status+'</span>':'')+'</h3>'+
     '<div class="stats" style="margin-bottom:8px">'+
       '<div class="stat"><b>'+num(info.bmi,1)+'</b><span>مؤشر كتلة الجسم</span><small>'+esc(g.cat.name)+' قبل الحمل</small></div>'+
-      '<div class="stat"><b>'+(gain!==null?num(gain,1)+' كجم':'—')+'</b><span>الزيادة الحالية</span><small>'+(lw?'آخر وزن '+num(lw.kg,1):'لسه مفيش وزن')+'</small></div></div>'+
+      '<div class="stat"><b>'+(gain!==null?num(gain,1)+' كجم':'—')+'</b><span>الزيادة الحالية</span><small>'+(lw?'آخر وزن '+num(lw.kg,1)+(wAt?' · أسبوع '+num(wAt):''):'لسه مفيش وزن')+'</small></div></div>'+
     '<p>مؤشر كتلة الجسم (BMI) نسبة وزنك لطولك، وبيقول إنتي في أنهي فئة وزن. على أساسه الزيادة المناسبة ليكي في الأسبوع '+num(curWeekNo())+' بين <b>'+num(g.lo,1)+' و'+num(g.hi,1)+' كجم</b>، وإجمالي الحمل كله بين <b>'+num(g.total[0],1)+' و'+num(g.total[1],1)+' كجم</b>.</p>'+
     '<div class="src">IOM 2009 (عبر ACOG Committee Opinion 548) — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6434527/" target="_blank" dir="ltr">table 1</a>. المدى تقديري، ودكتورك ممكن يعدّله حسب حالتك.</div></div>';
   return out;

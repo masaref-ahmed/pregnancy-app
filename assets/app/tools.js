@@ -107,7 +107,9 @@ function contToggle(){
 }
 function contDel(i){S.contra.splice(i,1);save();render();}
 function contStats(){
-  var list=S.contra, now=nowTs(), last=list.slice(0,12);
+  var now=nowTs();
+  var list=S.contra.filter(function(c){return now-c.s<=2*60*60*1000;});
+  var last=list.slice(0,12);
   var durs=last.map(function(c){return c.e-c.s;}), gaps=[];
   for(var i=0;i<last.length-1;i++){gaps.push(last[i].s-last[i+1].s);}
   var avgDur=durs.length?durs.reduce(function(a,b){return a+b;},0)/durs.length:0;
@@ -115,7 +117,8 @@ function contStats(){
   var lastHour=list.filter(function(c){return now-c.s<=60*60*1000;});
   var last10=list.filter(function(c){return now-c.s<=10*60*1000;});
   var longOne=durs.filter(function(d){return d>2*60*1000;}).length>0;
-  var fiveOneOne=(lastHour.length>=5&&avgGap>0&&avgGap<=5*60*1000&&avgDur>=60*1000);
+  var span=lastHour.length?(now-lastHour[lastHour.length-1].s):0;
+  var fiveOneOne=(lastHour.length>=5&&avgGap>0&&avgGap<=5*60*1000&&avgDur>=60*1000&&span>=60*60*1000);
   return {durs:durs,gaps:gaps,avgDur:avgDur,avgGap:avgGap,lastHour:lastHour.length,last10:last10.length,
           longOne:longOne,fiveOneOne:fiveOneOne,tooMany:last10.length>=6};
 }
@@ -269,7 +272,7 @@ var CL=[
    ['wipes','مناديل مبللة'],
    ['bottle','ببرونة'],
    ['carrier','شنطة أو كاريير'],
-   ['bag','شنطة تغيير']]],
+   ['baby_bag','شنطة تغيير']]],
  ['mom','للأم',[
    ['clothes','هدوم مريحة وواسعة'],
    ['pads','فوط صحية كبيرة'],
@@ -282,7 +285,7 @@ var CL=[
    ['insurance','أوراق التأمين'],
    ['meds','أي دوا دكتورك كتبه لك']]],
  ['hospital','للمستشفى',[
-   ['bag','شنطة الولادة جاهزة'],
+   ['hosp_bag','شنطة الولادة جاهزة'],
    ['docs','ملف المتابعة والتحاليل'],
    ['money','فلوس أو كارت'],
    ['snacks','ماية وسناكس خفيفة'],
