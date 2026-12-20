@@ -91,6 +91,13 @@ ok('14b implausible pre-pregnancy weight/height is refused', /checkProfile/.test
 ok('14c water reminder under 15 minutes is refused', /أقل مدة للتذكير ١٥ دقيقة/.test(read('assets/app/tools3.js')));
 ok('15 corrupt stored state is sanitised on load', /function sanitize\(r\)/.test(indexHtml) && /sanitize\(r\);/.test(indexHtml));
 
+
+const t2 = read('assets/app/tools2.js');
+ok('13a the doctor PDF paginates instead of using a fixed two pages', /function pdfPages\(\)/.test(t2) && !/var pages=\[pdfPage1\(\),pdfPage2\(\)\]/.test(t2));
+ok('13b rows spill onto a continuation page before the paper ends', /if\(y\+need>Y_LIMIT\)\{ flush\(false\); \}/.test(t2));
+ok('13c every page gets a page-number footer', /num\(k\+1\)/.test(t2) && /num\(total\)/.test(t2));
+ok('13d canvas notes are drawn without HTML escaping', !/esc\(v\.note/.test(t2) && /String\(v\.note\|\|/.test(t2));
+
 (async () => {
   // UI checks need a browser; run them only when playwright is present
   let chromium = null;

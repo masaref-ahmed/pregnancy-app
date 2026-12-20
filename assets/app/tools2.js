@@ -202,7 +202,7 @@ function bindPdf(){
     msg.textContent='بيتولد…';
     setTimeout(function(){
       try{
-        var pages=[pdfPage1(),pdfPage2()];
+        var pages=pdfPages();
         var bin=buildPdf(pages);
         var b64=btoa(bin);
         if(nativeOk()){
@@ -237,6 +237,75 @@ function pdfRows(ctx,rows,y){
     y+=54;
   });
   ctx.textAlign='right';
+  return y;
+}
+
+/* ---- paginated doctor PDF: every row stays on the paper ---- */
+function pdfPages(){
+  var p=pdfBase(), ctx=p.ctx, pages=[];
+  var w=curWeekNo(), e=edd();
+  var Y_LIMIT=1560, FOOT=1690;
+  var body=[];
+  body.push({t:'h', v:'الوزن والضغط'});
+  var wt=S.weights.slice(-40).map(function(x){return [fmtDate(parseISO(x.d)), num(x.kg,1)+' كجم'];});
+  var bp=S.bps.slice(-40).map(function(x){return [fmtDate(parseISO(x.d)), num(x.s)+'/'+num(x.di)];});
+  if(!wt.length&&!bp.length) body.push({t:'m', v:'مفيش قياسات متسجلة.'});
+  if(wt.length){ body.push({t:'s', v:'الوزن'}); wt.forEach(function(r){body.push({t:'r', v:r});}); }
+  if(bp.length){ body.push({t:'s', v:'الضغط'}); bp.forEach(function(r){body.push({t:'r', v:r});}); }
+  var sc=(typeof scans==='function'?scans():[]).slice(0,20);
+  if(sc.length){ body.push({t:'s', v:'السونار والتحاليل'}); sc.forEach(function(v){ body.push({t:'r', v:[fmtDate(parseISO(v.d)), String(v.note||'زيارة')]}); }); }
+
+  var y=pdfHead(ctx,'ملف الحمل','متابعة الحمل · '+fmtDate(today()));
+  y=pdfRows(ctx,[
+    ['الاسم', S.name||'—'],
+    ['الأسبوع الحالي', 'الأسبوع '+num(w)+' · اليوم '+num(dayInWeek())+' من ٧'],
+    ['الموعد المتوقع', e?fmtDate(e):'—'],
+    ['آخر دورة', S.lmp?fmtDate(parseISO(S.lmp)):'—'],
+    ['السونار', S.scanDate?(fmtDate(parseISO(S.scanDate))+' · '+num(S.scanW||0)+' أسبوع '+num(S.scanD||0)+' يوم'):'—'],
+    ['الدكتور', S.doctor||'—'],
+    ['المستشفى', S.hospital||'—']
+  ],270);
+  y+=20;
+
+  function flush(finished){
+    pages.push({cv:p.cv});
+    if(!finished){ p=pdfBase(); ctx=p.ctx; y=pdfHead(ctx,'ملف الحمل (تكملة)','متابعة الحمل · '+fmtDate(today())); }
+  }
+  for(var i=0;i<body.length;i++){
+    var it=body[i], need=it.t==='r'?54:(it.t==='h'?110:46);
+    if(y+need>Y_LIMIT){ flush(false); }
+    if(it.t==='h'){ ctx.fillStyle='#3B2A24'; ctx.font='800 40px Cairo'; ctx.textAlign='right'; ctx.fillText(it.v,1160,y+50); y+=100; }
+    else if(it.t==='s'){ ctx.fillStyle='#A08A7E'; ctx.font='700 28px Cairo'; ctx.textAlign='right'; ctx.fillText(it.v,1160,y); y+=46; }
+    else if(it.t==='m'){ ctx.fillStyle='#A08A7E'; ctx.font='600 30px Cairo'; ctx.textAlign='right'; ctx.fillText(it.v,1160,y); y+=60; }
+    else { y=pdfRows(ctx,[it.v],y); }
+  }
+  flush(false);
+  var d=weekObj(w);
+  if(d&&d.symptoms_ar&&d.symptoms_ar.length){
+    ctx.fillStyle='#3B2A24'; ctx.font='800 36px Cairo'; ctx.textAlign='right';
+    ctx.fillText('أعراض الأسبوع '+num(w),1160,y+40); y+=80;
+    d.symptoms_ar.slice(0,8).forEach(function(s){
+      if(y>Y_LIMIT){ flush(false); }
+      ctx.fillStyle='#3B2A24'; ctx.font='600 28px Cairo'; ctx.textAlign='right';
+      wrapText(ctx, String(s), 1160, y, 1060, 40); y+=80;
+    });
+  }
+  var total=pages.length;
+  for(var k=0;k<pages.length;k++){
+    var c=pages[k].cv.getContext('2d');
+    c.fillStyle='#A08A7E'; c.font='600 24px Cairo'; c.textAlign='right';
+    c.fillText('صفحة '+num(k+1)+' من '+num(total)+' · اللي سجلته بنفسها في التطبيق',1160,FOOT);
+  }
+  return pages;
+}
+function wrapText(ctx,text,x,y,maxW,lh){
+  var words=String(text).split(' '), line='';
+  for(var i=0;i<words.length;i++){
+    var test=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(test).width>maxW&&line){ ctx.fillText(line,x,y); y+=lh; line=words[i]; }
+    else line=test;
+  }
+  if(line) ctx.fillText(line,x,y);
   return y;
 }
 function pdfPage1(){
