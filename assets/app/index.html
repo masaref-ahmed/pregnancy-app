@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF4EF">
+<title>متابعة الحمل</title>
+<style>
+@font-face{font-family:'Cairo';src:url('cairo.ttf') format('truetype');font-weight:200 900;font-display:swap}
+:root{
+  --r:22px; --pad:18px;
+  --shadow:0 10px 30px rgba(0,0,0,.06);
+}
+html[data-theme="a"]{
+  --bg:#FBF4EF; --card:#FFFFFF; --card2:#FDF1EB; --text:#3B2A24; --muted:#A08A7E;
+  --accent:#E08A6F; --accent-2:#C96B4E; --accent-soft:#F8DFD5; --line:#F0E3DA;
+  --danger:#C0392B; --danger-soft:#FBE7E3; --danger-line:#F3C9C1; --chip:#FDF1EB;
+  --shadow:0 10px 30px rgba(120,70,50,.10);
+}
+html[data-theme="b"]{
+  --bg:#171114; --card:#241A1E; --card2:#2C2025; --text:#F4EAE5; --muted:#A79189;
+  --accent:#D9B36C; --accent-2:#C79E55; --accent-soft:#3A2C21; --line:#3A2B30;
+  --danger:#E2685C; --danger-soft:#3A1E1C; --danger-line:#5A2A26; --chip:#2C2025;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+html[data-theme="c"]{
+  --bg:#EFF4F2; --card:#FFFFFF; --card2:#F1F6F5; --text:#17221F; --muted:#6C807B;
+  --accent:#128C7E; --accent-2:#0C6F63; --accent-soft:#D9EEE9; --line:#E3EDEA;
+  --danger:#C0392B; --danger-soft:#FBE7E3; --danger-line:#F3C9C1; --chip:#F1F6F5;
+  --shadow:0 10px 30px rgba(20,60,55,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:'Cairo','Noto Naskh Arabic',system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+body{transition:background .25s,color .25s}
+.app{max-width:560px;margin:0 auto;padding-bottom:96px}
+.top{display:flex;align-items:center;gap:10px;padding:14px var(--pad) 6px}
+.top .title{font-size:15px;font-weight:600;color:var(--muted);flex:1;text-align:center}
+.icon-btn{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);display:grid;place-items:center;cursor:pointer}
+.icon-btn:active{transform:scale(.96)}
+.icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{padding:0 var(--pad)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.greet{display:flex;align-items:flex-start;justify-content:space-between;padding:8px 2px 14px}
+.greet .hi{font-size:26px;font-weight:800;letter-spacing:-.3px}
+.greet .sub{font-size:14px;color:var(--muted);margin-top:4px}
+.chip{background:var(--chip);border:1px solid var(--line);color:var(--muted);font-size:12px;
+  padding:7px 12px;border-radius:999px;white-space:nowrap;font-weight:600}
+.hero{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:1.45/1}
+.imgslot{position:absolute;inset:0;background:
+  radial-gradient(120% 90% at 70% 20%, rgba(255,255,255,.35), transparent 60%),
+  linear-gradient(160deg,var(--accent-soft),var(--card2) 60%,var(--card));
+  display:grid;place-items:center}
+.imgslot img{width:100%;height:100%;object-fit:cover;display:block}
+.imgslot img.bg{position:absolute;inset:0;filter:blur(26px);transform:scale(1.25)}
+.imgslot img.fg{position:absolute;inset:0;transform-origin:center;transition:transform .25s}
+.imgslot .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.imgslot .orb{width:44%;max-width:190px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.75), rgba(255,255,255,0) 62%), var(--accent-soft);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.04), 0 14px 30px rgba(0,0,0,.06)}
+.imgslot .orb span{font-weight:800;color:var(--accent-2);line-height:1.35;padding:0 14px;text-align:center}
+.imgslot .ph-note{font-size:12px;color:var(--muted)}
+.imgslot .ill{position:absolute;bottom:10px;right:12px;font-size:10px;color:#fff;background:rgba(0,0,0,.32);
+  padding:3px 8px;border-radius:999px;backdrop-filter:blur(4px)}
+.hero .pill{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.86);color:#3B2A24;
+  font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+html[data-theme="b"] .hero .pill{background:rgba(36,26,30,.82);color:#F4EAE5}
+.hero .fav{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.86);display:grid;place-items:center;border:0;cursor:pointer;color:#3B2A24}
+html[data-theme="b"] .hero .fav{background:rgba(36,26,30,.82);color:#F4EAE5}
+.hero .fav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.countdown{display:flex;align-items:flex-end;justify-content:space-between;padding:18px 2px 10px}
+.countdown .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.countdown .meta{font-size:12.5px;color:var(--muted);line-height:1.7;text-align:left}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 2px 18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .6s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:20px;font-weight:800}
+.stat span{font-size:12px;color:var(--muted)}
+.stat small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.sec-title{font-size:15px;font-weight:700;margin:20px 2px 10px;display:flex;align-items:center;justify-content:space-between}
+.sec-title a{font-size:12.5px;color:var(--accent);font-weight:600;text-decoration:none}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;width:100%;text-align:right;color:inherit;font-family:inherit;font-size:14px}
+.row .ic{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);display:grid;place-items:center;flex:0 0 auto}
+.row .ic svg{width:19px;height:19px;stroke:var(--accent-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row .tx{flex:1}
+.row .tx b{display:block;font-size:14.5px;font-weight:700}
+.row .tx span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.6}
+.redcard{width:100%;background:var(--danger-soft);border:1px solid var(--danger-line);border-radius:18px;
+  padding:16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:right;font-family:inherit;margin-bottom:8px}
+.redcard .ic{width:40px;height:40px;border-radius:50%;background:var(--danger);display:grid;place-items:center;flex:0 0 auto}
+.redcard .ic svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.redcard b{display:block;color:var(--danger);font-size:15.5px;font-weight:800}
+.redcard span{display:block;font-size:12px;color:var(--danger);opacity:.85;margin-top:3px;line-height:1.6}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:40}
+.tabbar button{background:none;border:0;color:var(--muted);font-family:inherit;font-size:11px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;cursor:pointer;min-width:64px}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--accent)}
+.tabbar button.on svg{stroke:var(--accent)}
+.tabbar button.on .dot{opacity:1}
+.tabbar .dot{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:0;margin-top:-2px}
+.sub-head{display:flex;align-items:center;gap:10px;padding:14px 0 8px}
+.sub-head h1{font-size:20px;font-weight:800;margin:0;flex:1}
+.weeknav{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 12px}
+.weeknav .w{font-size:24px;font-weight:800}
+.weeknav button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;display:grid;place-items:center}
+.weeknav button:disabled{opacity:.35}
+.weeknav button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.block{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.block h3{margin:0 0 10px;font-size:15px;font-weight:800}
+.block p{margin:0;font-size:14px;line-height:1.95;color:var(--text)}
+.block ul{margin:0;padding-inline-start:18px}
+.block li{font-size:14px;line-height:1.9;margin-bottom:6px}
+.ruler{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 26px;
+  margin-bottom:12px;box-shadow:var(--shadow)}
+.ruler .rhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:30px}
+.ruler .rhead b{font-size:13px;font-weight:800}
+.ruler .rhead span{font-size:10.5px;color:var(--muted)}
+.rbar{position:relative;height:8px;background:var(--card2);border-radius:99px;margin:0 10px}
+.rfill{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(270deg,var(--accent),var(--accent-2));border-radius:99px;min-width:2px}
+.rbar .tk{position:absolute;top:-2px;width:1px;height:12px;background:var(--muted);opacity:.28}
+.rbar .tl{position:absolute;top:13px;transform:translateX(50%);font-size:9.5px;color:var(--muted)}
+.rbar .rval{position:absolute;top:-28px;transform:translateX(50%);background:var(--accent);color:#fff;
+  font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.fruitcell{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 8px;text-align:center;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.fruitcell img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px}
+.fruitcell .forb{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%, rgba(255,255,255,.7), rgba(255,255,255,0) 62%), var(--accent-soft);color:var(--accent-2)}
+.fruitcell .muted-orb{background:var(--card2);color:var(--muted)}
+.fruitcell span{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.4}
+.facts .stat{padding:10px 6px;display:flex;flex-direction:column;justify-content:center}
+.facts .stat b{font-size:16px}
+.facts .stat span{font-size:11px}
+.facts .stat small{font-size:9.5px}
+.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.tl-group{margin-bottom:18px}
+.tl-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 10px}
+.tl-head .ln{flex:1;height:1px;background:var(--line)}
+.wrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:12px 14px;margin-bottom:8px;cursor:pointer;width:100%;text-align:right;font-family:inherit;color:inherit}
+.wrow.cur{border-color:var(--accent);background:var(--accent-soft)}
+.wrow .n{width:38px;height:38px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+.wrow.cur .n{background:var(--accent);color:#fff}
+.wrow .tx{flex:1}
+.wrow .tx b{display:block;font-size:14px;font-weight:700}
+.wrow .tx span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.wrow .len{font-size:12px;color:var(--muted)}
+.num{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.num .tx{flex:1}
+.num .tx b{display:block;font-size:13.5px;font-weight:700}
+.num .tx span{display:block;font-size:14px;color:var(--muted);margin-top:2px;direction:ltr;text-align:right}
+.call{width:44px;height:44px;border-radius:14px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto;text-decoration:none}
+.call svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.field input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;
+  font-family:inherit;font-size:15px;color:var(--text);outline:none}
+.field input:focus{border-color:var(--accent)}
+.field .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
+.field .dpbtn{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;
+  font-family:inherit;font-size:15px;color:var(--text);cursor:pointer;direction:ltr;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.dpbtn .dpn{font-style:normal;direction:ltr;unicode-bidi:isolate}
+.field .dpbtn:active{border-color:var(--accent)}
+.btn{width:100%;background:var(--accent);color:#fff;border:0;border-radius:16px;padding:15px;font-family:inherit;
+  font-size:16px;font-weight:800;cursor:pointer}
+.btn:active{transform:scale(.99)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:700}
+.themes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.theme-opt{border:2px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;background:var(--card);text-align:center;font-family:inherit;color:inherit}
+.theme-opt.on{border-color:var(--accent)}
+.theme-opt .sw{height:44px;border-radius:10px;margin-bottom:8px;display:flex;overflow:hidden}
+.theme-opt .sw i{flex:1}
+.theme-opt span{font-size:11.5px;font-weight:700}
+.theme-opt small{display:block;font-size:10px;color:var(--muted)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.8;text-align:center;padding:16px 6px}
+.src{font-size:11px;color:var(--muted);margin-top:10px}
+.src a{color:var(--accent);text-decoration:none;word-break:break-all}
+.hero2{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:1.3/1;margin-bottom:14px}
+.stagenote{display:flex;gap:8px;align-items:flex-start;margin:-4px 2px 14px;font-size:12.5px;line-height:1.85;color:var(--muted)}
+.stagenote svg{width:15px;height:15px;flex:none;margin-top:3px;stroke:var(--accent-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.mini{font-size:11px;background:var(--card2);border:1px solid var(--line);color:var(--muted);padding:6px 10px;border-radius:999px}
+.setup{padding-top:28px}
+.setup h1{font-size:28px;font-weight:600;margin:0 0 6px;letter-spacing:.4px}
+.setup p{color:var(--muted);font-size:14px;line-height:1.9;margin:0 0 22px}
+
+.timer{font-size:34px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.klabel{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.krow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.knum{text-align:center}
+.knum b{display:block;font-size:30px;font-weight:800;line-height:1}
+.knum span{font-size:11px;color:var(--muted)}
+.knum.small b{font-size:22px}
+.btn.big{padding:22px;font-size:18px;margin-top:14px}
+.btn.dangerbtn{background:var(--danger)}
+.banner{margin-top:12px;border-radius:16px;padding:12px 14px;border:1px solid var(--line);background:var(--card2)}
+.banner b{display:block;font-size:14px;font-weight:800;margin-bottom:4px}
+.banner span{display:block;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.banner.danger{background:var(--danger-soft);border-color:var(--danger-line)}
+.banner.danger b,.banner.danger span{color:var(--danger)}
+.banner.ok{background:var(--accent-soft);border-color:var(--accent)}
+.banner.ok b{color:var(--accent-2)}
+.lrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.lrow .tx{flex:1}
+.lrow .tx b{display:block;font-size:14px;font-weight:700}
+.lrow .tx span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.tag{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--accent-soft);color:var(--accent-2)}
+.tag.warn{background:var(--danger-soft);color:var(--danger)}
+.del{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:16px;line-height:1;cursor:pointer;flex:0 0 auto}
+.ctab{width:100%;border-collapse:collapse;font-size:13px}
+.ctab th{font-size:11px;color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.ctab td{padding:9px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ctab tr:last-child td{border-bottom:0}
+.chart{width:100%;height:90px;display:block;margin:6px 0 2px}
+.err{background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger);font-size:12.5px;padding:10px 12px;border-radius:12px;margin-bottom:12px;line-height:1.7}
+.citem{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font-family:inherit;font-size:14px;color:var(--text);text-align:right;cursor:pointer}
+.citem .box{width:20px;height:20px;border-radius:6px;border:1.8px solid var(--line);flex:0 0 auto;position:relative}
+.citem.on .box{background:var(--accent);border-color:var(--accent)}
+.citem.on .box:after{content:'';position:absolute;inset:0;background:no-repeat center/12px url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7'/></svg>")}
+.citem.on span{color:var(--muted);text-decoration:line-through}
+.crow{display:flex;align-items:center;gap:6px}
+.crow .citem{flex:1}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow input{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px;font-family:inherit;font-size:13.5px;color:var(--text);outline:none}
+.addbtn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:0 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pickbtn{flex:1;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px;font-size:13px;font-weight:700;cursor:pointer;color:var(--text)}
+.prev{margin-top:10px}
+.prev img{width:100%;border-radius:14px;display:block}
+.thumb{width:52px;height:52px;border-radius:12px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--card2);flex:0 0 auto;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.86);display:grid;place-items:center;z-index:99;padding:14px}
+.overlay img{max-width:100%;max-height:100%;border-radius:12px}
+.minibtn{font-size:12px;font-weight:700;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 12px;font-family:inherit;cursor:pointer;flex:0 0 auto}
+.minibtn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.dose{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dose:last-child{border-bottom:0}
+.dose .tx{flex:1}
+.dose .tx b{display:block;font-size:14px;font-weight:700}
+.dose .tx span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipx{background:var(--accent-soft);color:var(--accent-2);border:0;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.pctchip{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--accent-2);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="icon-btn" id="btnBack" style="visibility:hidden" aria-label="رجوع">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="title" id="topTitle">متابعة الحمل</div>
+    <button class="icon-btn" id="btnSettings" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+  <main id="main"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+<script src="visuals.js"></script>
+<script src="stages.js"></script>
+<script src="data.js"></script>
+<script src="tools.js"></script>
+<script src="tools2.js"></script>
+<script src="tools3.js"></script>
+<script>
+/* ---------- state ---------- */
+var LS='preg.state.v1';
+var DEF={name:'',lmp:'',scanDate:'',scanW:0,scanD:0,theme:'a',doctor:'',hospital:'',clinic:'',kicks:[],kickActive:null,contra:[],contraActive:null,weights:[],bps:[],checklist:{},checklistCustom:[],scans:[],heightCm:'',preWeight:'',meds:[],medLog:{},waterOn:false,waterEvery:2,waterCups:8};
+var BRIDGE=(typeof Android!=='undefined'&&Android&&Android.loadState)?Android:null;
+var S=load();
+function rawLoad(){try{return BRIDGE?BRIDGE.loadState():localStorage.getItem(LS);}catch(e){return null;}}
+function load(){var o={};try{o=JSON.parse(rawLoad()||'{}')||{};}catch(e){o={};}var r={},k;for(k in DEF)r[k]=DEF[k];for(k in o)if(o.hasOwnProperty(k))r[k]=o[k];return r;}
+function save(){var v=JSON.stringify(S);try{if(BRIDGE)BRIDGE.saveState(v);else localStorage.setItem(LS,v);}catch(e){}}
+var route='home', curWeek=null;
+
+/* ---------- helpers ---------- */
+var AR='٠١٢٣٤٥٦٧٨٩';
+function rng(a,b){return 'من '+num(a)+' لـ '+num(b);}
+function ar(x){return String(x).replace(/[0-9]/g,function(d){return AR[+d];});}
+function num(x,dec){var v=(dec||0)===0?String(Math.round(x)):x.toFixed(dec);return ar(v);}
+var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function fmtDate(d){return ar(d.getDate())+' '+MONTHS[d.getMonth()]+' '+ar(d.getFullYear());}
+function fmtDateShort(d){return ar(d.getDate())+' '+MONTHS[d.getMonth()];}
+function parseISO(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+function today(){var d=new Date();d.setHours(0,0,0,0);return d;}
+function diffDays(a,b){return Math.round((b.getTime()-a.getTime())/86400000);}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+
+/* ---------- حقل تاريخ بالمصري: يوم / شهر / سنة ---------- */
+function dpText(v){if(!v)return 'اختاري التاريخ';var d=parseISO(v);return ar(d.getDate())+' '+MONTHS[d.getMonth()]+' '+ar(d.getFullYear());}
+function enhanceDates(){
+  var ins=document.querySelectorAll('input[type="date"]');
+  for(var i=0;i<ins.length;i++){(function(el){
+    if(el.getAttribute('data-dp'))return;el.setAttribute('data-dp','1');
+    el.style.display='none';
+    var b=document.createElement('button');b.type='button';b.className='dpbtn';b.dir='ltr';b.style.direction='ltr';b.style.unicodeBidi='isolate';b.textContent=dpText(el.value);
+    b.addEventListener('click',function(e){e.preventDefault();openDP(el,b);});
+    el.parentNode.insertBefore(b,el.nextSibling);
+  })(ins[i]);}
+}
+function openDP(el,btn){
+  var cur=el.value?parseISO(el.value):today();
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:flex-end;direction:rtl';
+  ov.innerHTML='<div style="background:var(--card,#fff);width:100%;border-radius:20px 20px 0 0;padding:18px 16px 24px;box-sizing:border-box;border-top:1px solid var(--line)">'+
+    '<div style="font-weight:800;margin-bottom:12px;color:var(--text)">اختاري التاريخ</div>'+
+    '<div style="display:flex;gap:8px">'+
+      '<select id="dp-d" style="flex:1;padding:12px 6px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-family:inherit"></select>'+
+      '<select id="dp-m" style="flex:1.6;padding:12px 6px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-family:inherit"></select>'+
+      '<select id="dp-y" style="flex:1;padding:12px 6px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-family:inherit"></select>'+
+    '</div>'+
+    '<div style="display:flex;gap:8px;margin-top:16px">'+
+      '<button type="button" class="btn" id="dp-ok" style="flex:1">تم</button>'+
+      '<button type="button" class="btn ghost" id="dp-no" style="flex:1">إلغاء</button>'+
+    '</div></div>';
+  document.body.appendChild(ov);
+  var dS=ov.querySelector('#dp-d'),mS=ov.querySelector('#dp-m'),yS=ov.querySelector('#dp-y');
+  var nowY=today().getFullYear();
+  for(var y=nowY-2;y<=nowY+1;y++){var o=document.createElement('option');o.value=y;o.textContent=ar(y);yS.appendChild(o);}
+  for(var mo=0;mo<12;mo++){var o2=document.createElement('option');o2.value=mo;o2.textContent=MONTHS[mo];mS.appendChild(o2);}
+  mS.value=cur.getMonth();yS.value=cur.getFullYear();
+  function fillDays(){var last=new Date(+yS.value,+mS.value+1,0).getDate();var keep=Math.min(parseInt(dS.value,10)||cur.getDate(),last);
+    dS.innerHTML='';for(var d=1;d<=last;d++){var o3=document.createElement('option');o3.value=d;o3.textContent=ar(d);dS.appendChild(o3);}
+    dS.value=String(keep);}
+  fillDays();dS.value=String(Math.min(cur.getDate(),dS.options.length));
+  mS.onchange=fillDays;yS.onchange=fillDays;
+  ov.querySelector('#dp-no').onclick=function(){ov.remove();};
+  ov.querySelector('#dp-ok').onclick=function(){
+    var nd=new Date(+yS.value,+mS.value,parseInt(dS.value,10));
+    el.value=iso(nd);btn.textContent=dpText(el.value);
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+    ov.remove();
+  };
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});
+}
+document.addEventListener('DOMContentLoaded',function(){
+  new MutationObserver(function(){enhanceDates();}).observe(document.body,{childList:true,subtree:true});
+  enhanceDates();
+});
+
+function eddLMP(){return S.lmp?addDays(parseISO(S.lmp),280):null;}
+function eddScan(){if(!S.scanDate)return null;var ga=(+S.scanW||0)*7+(+S.scanD||0);return addDays(parseISO(S.scanDate),280-ga);}
+function effectiveLMP(){
+  var es=eddScan(); if(es) return addDays(es,-280);
+  return S.lmp?parseISO(S.lmp):null;
+}
+function gaDays(){var l=effectiveLMP();if(!l)return null;return Math.max(0,diffDays(l,today()));}
+function edd(){var es=eddScan();if(es)return es;return eddLMP();}
+function curWeekNo(){var g=gaDays();if(g===null)return 1;return Math.min(40,Math.max(1,Math.floor(g/7)));}
+function weekObj(n){var ws=window.PREG_DATA.weeks;for(var i=0;i<ws.length;i++){if(ws[i].week===n)return ws[i];}return ws[0];}
+function triLabel(t){return t===1?'التلت الأول':t===2?'التلت التاني':t===3?'التلت التالت':'بداية الحمل';}
+function lengthTxt(w){if(w.length_mm==null)return '—';var mm=w.length_mm;return mm>=200?num(mm/10,1)+' سم':num(mm)+' مم';}
+function weightTxt(w){if(w.weight_g==null)return '—';return num(w.weight_g)+' جم';}
+function fixBidi(s){return String(s==null?'':s).replace(/([٠-٩0-9٫.]+)\s*[–—-]\s*([٠-٩0-9٫.]+)/g,'من $1 لـ $2');}
+function esc(s){return fixBidi(String(s==null?'':s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme||'a');}
+
+function fruitEmoji(name){
+  var m={'بذرة خشخاش':'🌱','حبة سمسم':'🌱','بسلة':'🌿','عنباية':'🍇','توتة':'🍇','فراولة':'🍓',
+  'مشمشة صغيرة':'🍑','تينة':'🍑','برقوقة':'🍑','خوخة':'🍑','كيوي':'🥝','تفاحة':'🍎','أفوكادو':'🥑',
+  'رمانة':'🍎','فلفل رومي':'🥬','طماطم كبيرة':'🍅','موزة':'🍌','جزرة':'🥕','بطاطا':'🥔','مانجة':'🥭',
+  'كوز درة':'🌽','كوسة':'🥒','خيارة':'🥒','قرنبيط':'🥦','باذنجانة':'🍆','قرع عسلي':'🎃','كرنب':'🥬',
+  'جوز هند':'🥥','كرفس':'🥬','أناناس':'🍍','كنتالوب':'🍈','شمام':'🍈','خس':'🥬','كرات':'🥬','راوند':'🌿',
+  'بطيخ':'🍉','قرع':'🎃'};
+  return m[name]||'🌿';
+}
+function weekMap(n){return (window.WEEK_MAP||{})[n]||null;}
+function stageImg(n){
+  var st=(window.stageOf?window.stageOf(n):null);
+  return (st&&window.STAGE_MAP&&window.STAGE_MAP[st])?{st:st,src:window.STAGE_MAP[st]}:null;
+}
+function imgSlot(n,fruit,cls){
+  var si=stageImg(n);
+  var f=(fruit&&fruit!=='—')?esc(fruit):'';
+  var word=f||'بداية الحمل';
+  var fs=(word.length>9?12:(word.length>6?15:19));
+  var orb='<div class="orb"><span style="font-size:'+fs+'px">'+word+'</span></div>'+
+          '<div class="ph-note">'+(f?'حجم الجنين في الأسبوع ده':'لسه في أول الطريق')+'</div>';
+  var alt=si?esc(((window.STAGE_NAME||{})[si.st]||'')):'';
+  var sc=(typeof stageScale==='function')?stageScale(n):1;
+  return '<div class="imgslot '+(cls||'')+'">'+
+    (si?'<img class="bg" src="'+si.src+'" alt="" aria-hidden="true">'+
+        '<img class="fg" src="'+si.src+'" alt="'+alt+'" style="transform:scale('+sc.toFixed(3)+')" onload="this.parentNode.querySelector(\'.ph\').style.display=\'none\'"><span class="ill">شكل المرحلة</span>':'')+
+    '<div class="ph">'+orb+'</div></div>';
+}
+function fruitSlot(n,fruit){
+  var e=weekMap(n);
+  var f=(e&&e.fruit_ar)?e.fruit_ar:((fruit&&fruit!=='—')?fruit:'');
+  if(e&&e.fruit) return '<div class="fruitcell"><img src="'+e.fruit+'" alt=""><span>بحجم '+esc(f)+'</span></div>';
+  if(!f) return '<div class="fruitcell"><div class="forb muted-orb">—</div><span>بداية الحمل</span></div>';
+  return '<div class="fruitcell"><div class="forb"><b style="font-size:'+(f.length>8?10:(f.length>6?12:15))+'px">'+esc(f)+'</b></div></div>';
+}
+function ruler(n,w){
+  if(w.length_mm==null) return '<div class="ruler"><div class="rhead"><b>الطول</b><span>لسه مفيش قياس</span></div></div>';
+  var mm=w.length_mm, MAX=520;
+  var pct=Math.max(0,Math.min(100,mm/MAX*100));
+  var ticks='';
+  for(var v=0;v<=500;v+=50){
+    var pos=(v/MAX*100).toFixed(2);
+    ticks+='<i class="tk" style="right:'+pos+'%"></i>';
+    if(v%100===0) ticks+='<span class="tl" style="right:'+pos+'%">'+num(v/10)+'</span>';
+  }
+  var label=lengthTxt(w);
+  var at=Math.max(pct,7);
+  return '<div class="ruler">'+
+    '<div class="rhead"><b>الطول</b><span>٠ لـ ٥٢ سم</span></div>'+
+    '<div class="rbar">'+
+      '<div class="rfill" style="width:'+pct.toFixed(2)+'%"></div>'+
+      ticks+
+      '<div class="rval" style="right:'+at.toFixed(2)+'%">'+label+'</div>'+
+    '</div></div>';
+}
+function dayInWeek(){var g=gaDays();if(g===null)return 1;return (g%7)+1;}
+function dailyLine(w){
+  var pool=[];
+  if(w.developing_ar) pool.push(w.developing_ar);
+  (w.symptoms_ar||[]).forEach(function(x){pool.push('من أعراض الأسبوع ده: '+x);});
+  if(w.weight_ar&&w.weight_ar!=='—') pool.push('الوزن: '+w.weight_ar);
+  if(w.length_ar&&w.length_ar!=='—') pool.push('الطول: '+w.length_ar);
+  if(!pool.length) return '';
+  var idx=(dayInWeek()-1)%pool.length;
+  return pool[idx];
+}
+
+/* ---------- icons ---------- */
+var IC={
+ home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V21h14V9.8"/><path d="M9.5 21v-6h5v6"/></svg>',
+ weeks:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+ health:'<svg viewBox="0 0 24 24"><path d="M20.5 8.6a5 5 0 0 0-8.5-2.1 5 5 0 0 0-8.5 2.1c0 4.4 8.5 10.4 8.5 10.4s8.5-6 8.5-10.4z"/></svg>',
+ red:'<svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 9.5v4.5M12 17.2v.1"/></svg>',
+ gear:'', call:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>',
+ cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+ pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'
+};
+
+/* ---------- red flags (from the research brief, sourced) ---------- */
+var RED_NOW=[
+ {t:'نزيف من المهبل',d:'غزير، أو معاه ألم شديد في البطن، أو ألم في الكتف، أو دوخة أو إغماء.',s:'NHS — vaginal bleeding',u:'https://www.nhs.uk/pregnancy/common-symptoms/vaginal-bleeding/'},
+ {t:'قلة حركة الجنين أو وقفها',d:'أو تغيّر في نمطها المعتاد. متستنيش لبكرة، اتصلي حتى لو نص الليل.',s:'NHS — baby’s movements',u:'https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/'},
+ {t:'صداع شديد أو زغللة',d:'صداع مش بيروح بالمسكنات، أو فلاشات في النظر، أو ألم تحت الضلوع، أو تورم مفاجئ في الوش والإيدين — اشتباه تسمم حمل.',s:'NHS — pre-eclampsia',u:'https://www.nhs.uk/conditions/pre-eclampsia/'},
+ {t:'نزول ماء أو انقباضات بدري',d:'نزول سائل من المهبل، أو انقباضات منتظمة قبل الأسبوع ٣٧.',s:'NHS — premature labour',u:'https://www.nhs.uk/pregnancy/labour-and-birth/premature-labour-and-birth/'},
+ {t:'حرارة ٣٨° أو أكتر أو رعشة',d:'سخونية مش نازلة، أو رعشة معاها.',s:'NHS + CDC',u:'https://www.cdc.gov/hearher/maternal-warning-signs/index.html'},
+ {t:'قيء شديد',d:'مش قادرة تحافظي على سوائل، قلة تبول، دوخة — علامات جفاف.',s:'NHS — severe vomiting',u:'https://www.nhs.uk/pregnancy/complications/severe-vomiting/'},
+ {t:'حكة شديدة',d:'خاصة في راحة الإيد وباطن الرجل — احتمال مشكلة في الكبد.',s:'NHS — symptoms to get help for',u:'https://www.nhs.uk/pregnancy/common-symptoms/pregnancy-symptoms-you-need-to-get-help-for/'},
+ {t:'صعوبة تنفس مفاجئة أو ألم صدر',d:'أو ضربات قلب سريعة أو غير منتظمة.',s:'CDC — urgent maternal warning signs',u:'https://www.cdc.gov/hearher/maternal-warning-signs/index.html'},
+ {t:'ألم شديد في السمانة أو تورم رجل واحدة',d:'ألم في السمانة، أو تورم وحمرة في رجل واحدة — احتمال جلطة.',s:'CDC — urgent maternal warning signs',u:'https://www.cdc.gov/hearher/maternal-warning-signs/index.html'},
+ {t:'حزن أو أفكار مؤذية',d:'أفكار إيذاء النفس أو الجنين، أو حزن أو قلق مش قادرة تكملي يومك.',s:'CDC — urgent maternal warning signs',u:'https://www.cdc.gov/hearher/maternal-warning-signs/index.html'}
+];
+function whereToGo(){
+  var w=curWeekNo();
+  if(w<=12) return 'طبيبك أو عيادة نساء، أو مستشفى فيه وحدة حمل مبكر.';
+  if(w<=19) return 'طبيبك أو المستشفى اللي بتتابعي فيه.';
+  return 'المستشفى أو قسم الولادة اللي مسجل فيه، أو طبيبك.';
+}
+
+/* ---------- views ---------- */
+function viewSetup(){
+  return '<div class="setup">'+
+  '<h1>أهلاً بيكي</h1>'+
+  '<p>هنبدأ بحاجتين بسيطين: اسمك، وأول يوم في آخر دورة. على الأساس ده بنحسب الأسبوع وموعد الولادة.</p>'+
+  '<div class="card" style="padding:16px;margin-bottom:16px">'+
+    '<div class="field"><label>اسمك (اختياري)</label><input id="f-name" type="text" placeholder="مريم" value="'+esc(S.name)+'"></div>'+
+    '<div class="field"><label>أول يوم في آخر دورة</label><input id="f-lmp" type="date" value="'+esc(S.lmp)+'">'+
+      '<div class="hint">لو مش متأكدة، سيبيه فاضي وابدئي من تاريخ السونار تحت.</div></div>'+
+    '<div class="field"><label>تاريخ السونار (اختياري)</label><input id="f-scan" type="date" value="'+esc(S.scanDate)+'"></div>'+
+    '<div class="field" style="display:flex;gap:10px">'+
+      '<div style="flex:1"><label>عمر الحمل في السونار — أسابيع</label><input id="f-scanw" type="number" min="0" max="42" value="'+(S.scanW||'')+'"></div>'+
+      '<div style="flex:1"><label>أيام</label><input id="f-scand" type="number" min="0" max="6" value="'+(S.scanD||'')+'"></div>'+
+    '</div>'+
+  '</div>'+
+  '<div class="sec-title">الشكل</div>'+
+  '<div class="themes" id="themePicker">'+themeOptions()+'</div>'+
+  '<div style="height:18px"></div>'+
+  '<button class="btn" id="btnStart">يلا نبدأ</button>'+
+  '<div class="note">التطبيق ده للتعريف والتوعية بس. مش بديل عن الطبيب أو السونار، ومش بيعمل تشخيص.</div>'+
+  '</div>';
+}
+function themeOptions(){
+  var list=[['a','دافي','فاتح ووردي'],['b','ليلي','غامق وذهبي'],['c','حديث','فاتح وأخضر']];
+  var sw={a:['#FBF4EF','#E08A6F','#FDF1EB'],b:['#171114','#D9B36C','#2C2025'],c:['#EFF4F2','#128C7E','#D9EEE9']};
+  return list.map(function(t){
+    var c=sw[t[0]];
+    return '<button class="theme-opt'+(S.theme===t[0]?' on':'')+'" data-theme="'+t[0]+'">'+
+      '<div class="sw"><i style="background:'+c[0]+'"></i><i style="background:'+c[1]+'"></i><i style="background:'+c[2]+'"></i></div>'+
+      '<span>'+t[1]+'</span><small>'+t[2]+'</small></button>';
+  }).join('');
+}
+function viewHome(){
+  var w=curWeekNo(), d=weekObj(w), g=gaDays(), e=edd();
+  var left=e?diffDays(today(),e):null;
+  var pct=Math.min(100,Math.max(0,(g||0)/280*100));
+  var len=lengthTxt(d), wt=weightTxt(d);
+  var name=S.name?('أهلاً يا '+esc(S.name)):'أهلاً بيكي';
+  return ''+
+  '<div class="greet"><div><div class="hi">'+name+'</div><div class="sub">'+triLabel(d.trimester)+' · الأسبوع '+num(w)+' · اليوم '+num(dayInWeek())+' من ٧</div></div>'+
+    '<div class="chip">'+num(w)+' من ٤٠</div></div>'+
+  '<div class="hero">'+imgSlot(w,d.fruit_ar)+
+    '<div class="pill">'+len+' · '+wt+'</div>'+
+  '</div>'+
+  '<div class="countdown"><div><div class="big">'+(left===null?'—':(left>=0?'فاضل '+num(left)+' يوم':'فات الموعد بـ'+num(-left)+' يوم'))+'</div>'+
+    '<div class="pctchip">إتمام الحمل '+num(pct)+'٪</div></div>'+
+    '<div class="meta">'+(e?'الموعد المتوقع<br><b>'+fmtDate(e)+'</b>':'حدّدي تاريخ آخر دورة')+'</div></div>'+
+  '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
+  '<div class="stats">'+
+    '<div class="stat"><b>'+len+'</b><span>الطول</span><small>'+(w>=20?'من الراس للكعب':'من الراس للردف')+'</small></div>'+
+    '<div class="stat"><b>'+wt+'</b><span>الوزن</span><small>'+(d.weight_estimated?'تقديري':'من المصدر')+'</small></div>'+
+  '</div>'+
+  '<div class="block" style="margin-bottom:14px"><h3 style="display:flex;justify-content:space-between;align-items:center"><span>عن الأسبوع ده</span><span class="mini">اليوم '+num(dayInWeek())+' من ٧</span></h3><p>'+esc(dailyLine(d))+'</p></div>'+
+  '<button class="redcard" data-go="red"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v10M12 18.5v.1"/></svg></div>'+
+    '<div><b>روحي للطبيب فورًا لو</b><span>نزيف · قلة حركة الجنين · صداع شديد أو زغللة · نزول ماء</span></div></button>'+
+  '<div class="sec-title">محتاجة تعملي إيه</div>'+
+  '<button class="row" data-go="week:'+w+'"><div class="ic">'+IC.weeks+'</div><div class="tx"><b>افتحي الأسبوع '+num(w)+'</b><span>اللي بيتكوّن، واللي بتحسيه، وعلامات الخطر</span></div></button>'+
+  '<button class="row" data-go="weeks"><div class="ic">'+IC.cal+'</div><div class="tx"><b>الأسابيع الأربعين</b><span>الخط الزمني كامل بالطول والوزن</span></div></button>'+
+  '<button class="row" data-go="numbers"><div class="ic">'+IC.call+'</div><div class="tx"><b>أرقامي</b><span>'+(S.doctor||S.hospital?'دكتورك ومستشفاك محفوظين':'حط رقم الدكتور والمستشفى')+'</span></div></button>'+
+  '<div class="note">الموعد المتوقع مش وعد بيوم. ١ من كل ٢٠ ست بس بتولد في يوم الموعد، والمدى الطبيعي من ٣٧ لـ ٤٢ أسبوع.</div>';
+}
+function viewWeeks(){
+  var cur=curWeekNo(), ws=window.PREG_DATA.weeks, out='<div class="sub-head"><h1>الأربعين أسبوع</h1></div>';
+  var groups=[[1,12,'التلت الأول'],[13,27,'التلت التاني'],[28,40,'التلت التالت']];
+  groups.forEach(function(g){
+    out+='<div class="tl-group"><div class="tl-head"><span>'+g[2]+'</span><span class="ln"></span><span>'+rng(g[0],g[1])+'</span></div>';
+    ws.forEach(function(w){
+      if(w.week<g[0]||w.week>g[1])return;
+      out+='<button class="wrow'+(w.week===cur?' cur':'')+'" data-go="week:'+w.week+'">'+
+        '<div class="n">'+num(w.week)+'</div>'+
+        '<div class="tx"><b>'+(w.week===cur?'إنتي هنا · الأسبوع '+num(w.week):'الأسبوع '+num(w.week))+'</b>'+
+        '<span>'+esc(w.fruit_ar&&w.fruit_ar!=='—'?'بحجم '+w.fruit_ar:'بداية الحمل')+'</span></div>'+
+        '<div class="len">'+lengthTxt(w)+'</div></button>';
+    });
+    out+='</div>';
+  });
+  return out;
+}
+function viewWeek(n){
+  var w=weekObj(n), cur=curWeekNo();
+  var out='<div class="weeknav" style="padding-top:14px"><button data-week="'+(n-1)+'" '+(n<=1?'disabled':'')+' aria-label="الأسبوع السابق"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>'+
+    '<div class="w" style="text-align:center">'+(n===cur?'إنتي هنا':'')+'</div>'+
+    '<button data-week="'+(n+1)+'" '+(n>=40?'disabled':'')+' aria-label="الأسبوع اللي بعده"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>'+
+    '<div class="hero2">'+imgSlot(n,w.fruit_ar)+
+      '<div class="pill">'+lengthTxt(w)+' · '+weightTxt(w)+'</div></div>'+
+    (n<=2?'<div class="stagenote"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>الصورة دي توضيحية للطريق من التلقيح للانغراس، مش شكل الجنين في الأسبوع ده. العد بيبدأ من أول الدورة، والحمل نفسه بيبدأ في الأسبوع ٣.</span></div>':'')+
+    ruler(n,w)+
+    '<button class="btn ghost" style="margin-bottom:12px" data-go="card">كارت الأسبوع كصورة</button>'+
+    '<div class="facts">'+
+      fruitSlot(n,w.fruit_ar)+
+      '<div class="stat"><b>'+lengthTxt(w)+'</b><span>الطول</span><small>'+(n>=20?'من الراس للكعب':'من الراس للردف')+'</small></div>'+
+      '<div class="stat"><b>'+weightTxt(w)+'</b><span>الوزن</span><small>'+(w.weight_estimated?'تقديري':'من المصدر')+'</small></div></div>'+
+    '<div class="block"><h3>اللي بيتكوّن</h3><p>'+esc(w.developing_ar)+'</p>'+
+      (w.weight_ar&&w.weight_ar!=='—'?'<div class="src">الوزن: '+esc(w.weight_ar)+'</div>':'')+
+      (w.length_ar?'<div class="src">الطول: '+esc(w.length_ar)+'</div>':'')+'</div>'+
+    '<div class="block"><h3>اللي بتحسيه</h3><ul>'+w.symptoms_ar.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul></div>';
+  if(w.red_ar&&w.red_ar.length&&w.red_ar[0].indexOf('مفيش علامات')!==0){
+    out+='<div class="block" style="background:var(--danger-soft);border-color:var(--danger-line)">'+
+      '<h3 style="color:var(--danger)">روحي للطبيب فورًا لو</h3><ul>'+w.red_ar.map(function(s){return '<li style="color:var(--danger)">'+esc(s)+'</li>';}).join('')+'</ul>'+
+      '<button class="btn ghost" style="margin-top:12px;border-color:var(--danger-line);color:var(--danger)" data-go="red">كل علامات الخطر</button></div>';
+  }
+  var srcs=w.src||{};
+  out+='<div class="block"><h3>المصادر</h3><div class="muted">';
+  Object.keys(srcs).forEach(function(k){out+='<div><a href="'+esc(srcs[k])+'" target="_blank" dir="ltr" style="display:inline-block">'+esc(srcs[k])+'</a></div>';});
+  out+='</div></div>';
+  return out;
+}
+function viewHealth(){
+  var w=curWeekNo(), d=weekObj(w);
+  return '<div class="sub-head"><h1>صحتي</h1></div>'+
+  '<div class="block"><h3>أعراض الأسبوع '+num(w)+'</h3><ul>'+d.symptoms_ar.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul>'+
+    '<div class="muted" style="margin-top:8px">الأعراض بتختلف من ست للتانية. اللي مقلقك بيتحل بالكلام مع طبيبك، ومش كل عرض معناه مشكلة.</div></div>'+
+  '<div class="sec-title">أدوات المتابعة</div>'+
+  '<button class="row" data-go="kicks"><div class="ic">'+IC.health+'</div><div class="tx"><b>حركة الجنين</b><span>عدّاد ١٠ حركات في ساعتين — من الأسبوع ٢٨</span></div></button>'+
+  '<button class="row" data-go="contra"><div class="ic">'+IC.cal+'</div><div class="tx"><b>الانقباضات</b><span>المدة والفاصل، وقاعدة ٥-١-١</span></div></button>'+
+  '<button class="row" data-go="vitals"><div class="ic">'+IC.book+'</div><div class="tx"><b>الوزن والضغط</b><span>سجّلي قراءاتك وشوفي الرسم</span></div></button>'+
+  '<button class="row" data-go="checklist"><div class="ic">'+IC.pin+'</div><div class="tx"><b>تجهيزات المولود</b><span>قايمة مقسّمة وبتتحفظ</span></div></button>'+
+  '<button class="row" data-go="meds"><div class="ic">'+IC.cal+'</div><div class="tx"><b>أدويني وتذكيراتي</b><span>مواعيد الدوا وإشعاراتها، وتذكير المية</span></div></button>'+
+  '<button class="row" data-go="scans"><div class="ic">'+IC.cal+'</div><div class="tx"><b>سجل السونار والتحاليل</b><span>صور وملاحظات كل زيارة</span></div></button>'+
+  '<button class="row" data-go="pdf"><div class="ic">'+IC.book+'</div><div class="tx"><b>ملف للدكتور</b><span>ملخص ورقتين جاهز للمشاركة</span></div></button>'+
+  '<div class="sec-title">معلومات</div>'+
+  '<button class="row" data-go="numbers"><div class="ic">'+IC.call+'</div><div class="tx"><b>أرقامي</b><span>الدكتور · المستشفى · العيادة</span></div></button>'+
+  '<button class="row" data-go="red"><div class="ic">'+IC.red+'</div><div class="tx"><b>علامات الخطر</b><span>امتى تروحي للطبيب فورًا</span></div></button>'+
+  '<button class="row" data-go="sources"><div class="ic">'+IC.book+'</div><div class="tx"><b>مصادر المعلومات</b><span>كل رقم ومعلومة في التطبيق من فين</span></div></button>'+
+  '<div class="note">التطبيق ده للتعريف والتوعية بس. مش بديل عن الطبيب أو السونار، ومش بيعمل تشخيص.<br>الأرقام والصور تقديرية، وكل جنين بيكبر بطريقته.</div>';
+}
+function viewRed(){
+  var w=curWeekNo();
+  return '<div style="height:12px"></div>'+
+  '<div class="block" style="background:var(--danger-soft);border-color:var(--danger-line)">'+
+    '<h3 style="color:var(--danger)">روحي المستشفى فورًا لو حصل أي حاجة من دول</h3>'+
+    '<div class="muted" style="color:var(--danger);opacity:.9">في أي وقت من الحمل، ومهما كان الأسبوع.</div></div>'+
+  RED_NOW.map(function(r){
+    return '<div class="block"><h3 style="color:var(--danger)">'+esc(r.t)+'</h3><p>'+esc(r.d)+'</p>'+
+      '<div class="src">المصدر: <a href="'+r.u+'" target="_blank" dir="ltr">'+esc(r.s)+'</a></div></div>';
+  }).join('')+
+  '<div class="block"><h3>تروحي فين؟ (إنتي في الأسبوع '+num(w)+')</h3><p>'+esc(whereToGo())+'</p>'+
+    '<div class="src">حسب مرحلة الحمل — NHS</div></div>'+
+  '<div class="sec-title">أرقام الطوارئ في مصر</div>'+
+  '<div class="num"><div class="tx"><b>الإسعاف</b><span>123</span></div><a class="call" href="tel:123">'+IC.call+'</a></div>'+
+  '<div class="num"><div class="tx"><b>الشرطة</b><span>122</span></div><a class="call" href="tel:122">'+IC.call+'</a></div>'+
+  '<div class="num"><div class="tx"><b>المطافئ</b><span>180</span></div><a class="call" href="tel:180">'+IC.call+'</a></div>'+
+  '<button class="row" data-go="numbers"><div class="ic">'+IC.pin+'</div><div class="tx"><b>أرقامي أنا</b><span>دكتوري ومستشفياي — بيتصلوا بضغطة</span></div></button>'+
+  '<div class="note">الأرقام دي من صفحات مشغلي المحمول الرسمية في مصر. التطبيق مش بيعرف مستشفى قريب منك، فحطي رقمك إنتي في «أرقامي».</div>';
+}
+function viewNumbers(){
+  function row(label,val,key){
+    return '<div class="num"><div class="tx"><b>'+label+'</b><span>'+(val?esc(val):'لسه فاضي')+'</span></div>'+
+      (val?'<a class="call" href="tel:'+esc(val.replace(/[^\d+]/g,''))+'">'+IC.call+'</a>':'')+'</div>';
+  }
+  return '<div class="sub-head"><h1>أرقامي</h1><button class="icon-btn" data-go="settings" aria-label="تعديل">'+'<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>'+'</button></div>'+
+  row('الدكتور',S.doctor)+row('المستشفى',S.hospital)+row('العيادة',S.clinic)+
+  '<div class="note">الأرقام دي بتتكتب من الإعدادات، ومحدش غيرك بيشوفها.</div>';
+}
+function viewSources(){
+  var srcs=window.PREG_DATA.sources, names={nhs_gethelp:'NHS — أعراض محتاجة مساعدة طبية',nhs_bleed:'NHS — نزيف مهبلي',nhs_pre:'NHS — تسمم الحمل',nhs_moves:'NHS — حركة الجنين',nhs_preterm:'NHS — ولادة مبكرة',nhs_hg:'NHS — قيء شديد',nhs_labour:'NHS — علامات الولادة',mayo1:'Mayo Clinic — رعاية الحمل',mayo2:'Mayo Clinic — نمو الجنين',mayo3:'Mayo Clinic — تطور الجنين',acog:'ACOG — كيف ينمو الجنين',owh:'Office on Women’s Health — مراحل الحمل',cdc:'CDC — علامات الخطر',who:'WHO — رعاية الحمل (2016)'};
+  var out='<div class="sub-head"><h1>المصادر</h1></div><div class="block"><h3>الأرقام والمعلومات</h3><div class="muted">'+
+    'كل طول ووزن وتطور وعرض في التطبيق جاي من المصادر دي. كل أسبوع فيه مصدره في آخر شاشته.</div></div>';
+  Object.keys(srcs).forEach(function(k){
+    out+='<div class="block"><h3 style="font-size:13.5px">'+esc(names[k]||k)+'</h3><div class="src"><a href="'+esc(srcs[k])+'" target="_blank" dir="ltr" style="display:inline-block">'+esc(srcs[k])+'</a></div></div>';
+  });
+  out+='<div class="block"><h3>نقطة مهمة عن الطول</h3><p>لحد الأسبوع ١٩ القياس من الراس للردف، ومن الأسبوع ٢٠ من الراس للكعب. عشان كده الرقم بيقفز — ده تغيير في طريقة القياس، مش خطأ.</p></div>'+
+  '<div class="block"><h3>الوزن</h3><p>مفيش مصدر واحد بينشر وزن لكل أسبوع. الأرقام اللي مكتوب عليها «تقديري» محسوبة بين رقمين منشورين، والباقي من Mayo Clinic و Office on Women’s Health.</p></div>';
+  return out;
+}
+function viewSettings(){
+  var eL=eddLMP(), eS=eddScan(), diff=(eL&&eS)?diffDays(eL,eS):null;
+  return '<div class="sub-head"><h1>الإعدادات</h1></div>'+
+  '<div class="card" style="padding:16px;margin-bottom:14px">'+
+    '<div class="field"><label>اسمك</label><input id="f-name" type="text" value="'+esc(S.name)+'"></div>'+
+    '<div class="field"><label>أول يوم في آخر دورة</label><input id="f-lmp" type="date" value="'+esc(S.lmp)+'"></div>'+
+    '<div class="field"><label>تاريخ السونار</label><input id="f-scan" type="date" value="'+esc(S.scanDate)+'"></div>'+
+    '<div class="field" style="display:flex;gap:10px">'+
+      '<div style="flex:1"><label>أسابيع</label><input id="f-scanw" type="number" min="0" max="42" value="'+(S.scanW||'')+'"></div>'+
+      '<div style="flex:1"><label>أيام</label><input id="f-scand" type="number" min="0" max="6" value="'+(S.scanD||'')+'"></div></div>'+
+    (diff!==null?'<div class="hint" style="margin-bottom:10px">السونار بيفرق '+num(Math.abs(diff))+' يوم عن حساب آخر دورة. التطبيق بيمشي بالسونار، والطبيب هو اللي يقرر في الآخر.</div>':'')+
+    '<div class="field" style="display:flex;gap:10px">'+
+      '<div style="flex:1"><label>وزنك قبل الحمل (كجم)</label><input id="f-prekg" type="number" inputmode="decimal" step="0.1" value="'+esc(S.preWeight||'')+'"></div>'+
+      '<div style="flex:1"><label>طولك (سم)</label><input id="f-height" type="number" inputmode="numeric" value="'+esc(S.heightCm||'')+'"></div></div>'+
+    '<button class="btn" id="btnSave">حفظ</button>'+
+  '</div>'+
+  '<div class="card" style="padding:16px;margin-bottom:14px">'+
+    '<div class="field"><label>رقم الدكتور</label><input id="f-doctor" type="tel" value="'+esc(S.doctor)+'"></div>'+
+    '<div class="field"><label>المستشفى</label><input id="f-hospital" type="tel" value="'+esc(S.hospital)+'"></div>'+
+    '<div class="field"><label>العيادة</label><input id="f-clinic" type="tel" value="'+esc(S.clinic)+'"></div>'+
+    '<button class="btn" id="btnSaveNums">حفظ الأرقام</button>'+
+  '</div>'+
+  '<div class="sec-title">الشكل</div>'+
+  '<div class="themes" id="themePicker">'+themeOptions()+'</div>'+
+  '<div style="height:16px"></div>'+
+  '<button class="row" data-go="sources"><div class="ic">'+IC.book+'</div><div class="tx"><b>المصادر</b><span>كل معلومة من فين</span></div></button>'+
+  '<div class="note">التطبيق ده للتعريف والتوعية بس. مش بديل عن الطبيب أو السونار، ومش بيعمل تشخيص.</div>';
+}
+
+/* ---------- router ---------- */
+var TABS=[['home','الرئيسية',IC.home],['weeks','الأسابيع',IC.weeks],['health','صحتي',IC.health],['red','طوارئ',IC.red]];
+var SUBS=['settings','sources','numbers','kicks','contra','vitals','checklist','scans','pdf','card','meds'];
+function renderTabs(){
+  var active=(route.indexOf('week:')===0)?'weeks':route;
+  document.getElementById('tabbar').innerHTML=TABS.map(function(t){
+    return '<button data-go="'+t[0]+'" class="'+(active===t[0]?'on':'')+'">'+t[2]+'<span>'+t[1]+'</span><i class="dot"></i></button>';
+  }).join('');
+}
+function go(r){
+  if(r.indexOf('week:')===0){curWeek=+r.split(':')[1];}
+  route=r;
+  render();
+}
+function render(){
+  if(window.__tick){clearInterval(window.__tick);window.__tick=null;}
+  var m=document.getElementById('main');
+  if(!S.lmp&&!S.scanDate){m.innerHTML=viewSetup();document.getElementById('tabbar').style.display='none';document.getElementById('btnBack').style.visibility='hidden';document.getElementById('btnSettings').style.visibility='hidden';bindSetup();return;}
+  document.getElementById('tabbar').style.display='flex';
+  document.getElementById('btnSettings').style.visibility='visible';
+  var isSub=(route.indexOf('week:')===0)||SUBS.indexOf(route)>=0;
+  document.getElementById('btnBack').style.visibility=isSub?'visible':'hidden';
+  document.getElementById('topTitle').textContent=
+    route==='home'?'متابعة الحمل':route==='weeks'?'الأسابيع':route==='health'?'صحتي':route==='red'?'علامات الخطر':
+    route==='settings'?'الإعدادات':route==='sources'?'المصادر':route==='numbers'?'أرقامي':
+    route==='kicks'?'حركة الجنين':route==='contra'?'الانقباضات':route==='vitals'?'الوزن والضغط':route==='checklist'?'تجهيزات المولود':
+    route==='scans'?'سجل السونار':route==='pdf'?'ملف للدكتور':route==='card'?'كارت الأسبوع':route==='meds'?'أدويني وتذكيراتي':
+    route.indexOf('week:')===0?'الأسبوع '+num(curWeek):'متابعة الحمل';
+  if(route==='home')m.innerHTML=viewHome();
+  else if(route==='weeks')m.innerHTML=viewWeeks();
+  else if(route.indexOf('week:')===0)m.innerHTML=viewWeek(curWeek);
+  else if(route==='health')m.innerHTML=viewHealth();
+  else if(route==='red')m.innerHTML=viewRed();
+  else if(route==='numbers')m.innerHTML=viewNumbers();
+  else if(route==='sources')m.innerHTML=viewSources();
+  else if(route==='settings')m.innerHTML=viewSettings();
+  else if(route==='kicks')m.innerHTML=viewKicks();
+  else if(route==='contra')m.innerHTML=viewContra();
+  else if(route==='vitals')m.innerHTML=viewVitals();
+  else if(route==='checklist')m.innerHTML=viewChecklist();
+  else if(route==='scans')m.innerHTML=viewScans();
+  else if(route==='pdf')m.innerHTML=viewPdf();
+  else if(route==='card')m.innerHTML=viewCard();
+  else if(route==='meds')m.innerHTML=viewMeds();
+  renderTabs();
+  if(route==='settings')bindSettings();
+  if(route==='kicks')bindKicks();
+  if(route==='contra')bindContra();
+  if(route==='vitals')bindVitals();
+  if(route==='checklist')bindChecklist();
+  if(route==='scans')bindScans();
+  if(route==='pdf')bindPdf();
+  if(route==='card')bindCard();
+  if(route==='meds')bindMeds();
+  window.scrollTo(0,0);
+}
+function bindThemes(){var list=document.querySelectorAll('#themePicker .theme-opt');for(var i=0;i<list.length;i++){(function(b){b.onclick=function(){S.theme=b.getAttribute('data-theme');applyTheme();save();var l=document.querySelectorAll('#themePicker .theme-opt');for(var j=0;j<l.length;j++){if(l[j]===b)l[j].classList.add('on');else l[j].classList.remove('on');}};})(list[i]);}}
+function bindSetup(){
+  bindThemes();
+  document.getElementById('btnStart').onclick=function(){
+    S.name=document.getElementById('f-name').value.trim();
+    S.lmp=document.getElementById('f-lmp').value;
+    S.scanDate=document.getElementById('f-scan').value;
+    S.scanW=+document.getElementById('f-scanw').value||0;
+    S.scanD=+document.getElementById('f-scand').value||0;
+    if(!S.lmp&&!S.scanDate){alert('محتاجة تاريخ آخر دورة أو تاريخ السونار عشان نحسب الأسبوع.');return;}
+    save();route='home';render();
+  };
+}
+function bindSettings(){
+  bindThemes();
+  document.getElementById('btnSave').onclick=function(){
+    S.name=document.getElementById('f-name').value.trim();
+    S.lmp=document.getElementById('f-lmp').value;
+    S.scanDate=document.getElementById('f-scan').value;
+    S.scanW=+document.getElementById('f-scanw').value||0;
+    S.scanD=+document.getElementById('f-scand').value||0;
+    var pk=document.getElementById('f-prekg'), ht=document.getElementById('f-height');
+    if(pk)S.preWeight=pk.value; if(ht)S.heightCm=ht.value;
+    save();render();
+  };
+  bindReminder();
+  document.getElementById('btnSaveNums').onclick=function(){
+    S.doctor=document.getElementById('f-doctor').value.trim();
+    S.hospital=document.getElementById('f-hospital').value.trim();
+    S.clinic=document.getElementById('f-clinic').value.trim();
+    save();alert('اتحفظت.');
+  };
+}
+document.addEventListener('click',function(ev){
+  var x=ev.target.closest('[data-kickdel],[data-contdel],[data-delw],[data-delb],[data-cl],[data-cldel],[data-cladd],[data-scandel],[data-scanimg],[data-dose],[data-mededit],[data-meddel],[data-medoff],[data-medon],[data-timeidx]');
+  if(x){
+    if(x.hasAttribute('data-kickdel'))return kickDel(+x.getAttribute('data-kickdel'));
+    if(x.hasAttribute('data-contdel'))return contDel(+x.getAttribute('data-contdel'));
+    if(x.hasAttribute('data-delw'))return delWeight(+x.getAttribute('data-delw'));
+    if(x.hasAttribute('data-delb'))return delBP(+x.getAttribute('data-delb'));
+    if(x.hasAttribute('data-cl'))return clToggle(x.getAttribute('data-cl'));
+    if(x.hasAttribute('data-cldel'))return clDel(x.getAttribute('data-cldel'));
+    if(x.hasAttribute('data-cladd'))return clAdd(x.getAttribute('data-cladd'));
+    if(x.hasAttribute('data-scandel'))return scanDel(+x.getAttribute('data-scandel'));
+    if(x.hasAttribute('data-scanimg'))return showImg(scans()[+x.getAttribute('data-scanimg')].img);
+    if(x.hasAttribute('data-dose'))return setDose(x.getAttribute('data-mid'),x.getAttribute('data-time'),x.getAttribute('data-dose'));
+    if(x.hasAttribute('data-mededit')){medEdit=x.getAttribute('data-mededit');
+      var em=meds().filter(function(m){return m.id===medEdit;})[0];
+      medTimes=em?((em.times||[]).slice(1)):[];return render();}
+    if(x.hasAttribute('data-meddel')){S.meds=S.meds.filter(function(m){return m.id!==x.getAttribute('data-meddel');});save();syncMeds();return render();}
+    if(x.hasAttribute('data-medoff')){S.meds.forEach(function(m){if(m.id===x.getAttribute('data-medoff'))m.active=false;});save();syncMeds();return render();}
+    if(x.hasAttribute('data-medon')){S.meds.forEach(function(m){if(m.id===x.getAttribute('data-medon'))m.active=true;});save();syncMeds();return render();}
+    if(x.hasAttribute('data-timeidx')){medTimes.splice(+x.getAttribute('data-timeidx'),1);return render();}
+  }
+  var el=ev.target.closest('[data-go],[data-week]');
+  if(!el)return;
+  if(el.hasAttribute('data-week')){
+    var n=+el.getAttribute('data-week');
+    if(n<1||n>40)return;
+    go('week:'+n);return;
+  }
+  var r=el.getAttribute('data-go');
+  if(r==='red'||r==='weeks'||r==='health'||r==='home')go(r);
+  else if(r.indexOf('week:')===0){curWeek=+r.split(':')[1];go(r);}
+  else go(r);
+});
+function backTo(){
+  if(route.indexOf('week:')===0){go('weeks');return true;}
+  if(route==='settings'){go('home');return true;}
+  if(route==='sources'||route==='numbers'||route==='kicks'||route==='contra'||route==='vitals'||route==='checklist'||route==='scans'||route==='pdf'||route==='meds'){go('health');return true;}
+  if(route==='card'){go('week:'+curWeekNo());return true;}
+  if(route!=='home'){go('home');return true;}
+  return false;
+}
+document.getElementById('btnBack').onclick=backTo;
+document.getElementById('btnSettings').onclick=function(){go('settings');};
+window.__back=backTo;
+applyTheme();
+render();
+</script>
+</body>
+</html>

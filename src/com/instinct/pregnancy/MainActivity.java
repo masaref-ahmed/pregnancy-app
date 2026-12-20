@@ -1,0 +1,303 @@
+package com.instinct.pregnancy;
+
+import android.app.Activity;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+
+public class MainActivity extends Activity {
+    private static final int REQ_FILE = 1001;
+    private static final int REQ_CAMERA = 1002;
+    private static final int REQ_NOTIF = 1003;
+
+    private WebView web;
+    private SharedPreferences prefs;
+    private ValueCallback<Uri[]> filePathCallback;
+    private Uri cameraUri;
+
+    public class StateBridge {
+        @JavascriptInterface
+        public String loadState() {
+            return prefs.getString("app_state", "");
+        }
+        @JavascriptInterface
+        public void saveState(String json) {
+            prefs.edit().putString("app_state", json == null ? "" : json).apply();
+        }
+    }
+
+    public class ShareBridge {
+        @JavascriptInterface
+        public boolean available() { return true; }
+
+        @JavascriptInterface
+        public void shareImage(String base64, String text) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                File f = new File(getCacheDir(), "week-card.png");
+                FileOutputStream out = new FileOutputStream(f);
+                out.write(bytes);
+                out.close();
+                shareUri(ShareProvider.uriFor(MainActivity.this, f.getName()), "image/png", text);
+            } catch (Exception e) {
+                toast("مش قادر أجهّز الصورة");
+            }
+        }
+
+        @JavascriptInterface
+        public void shareFile(String base64, String mime, String name, String text) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                File f = new File(getCacheDir(), name);
+                FileOutputStream out = new FileOutputStream(f);
+                out.write(bytes);
+                out.close();
+                shareUri(ShareProvider.uriFor(MainActivity.this, f.getName()), mime, text);
+            } catch (Exception e) {
+                toast("مش قادر أجهّز الملف");
+            }
+        }
+
+        @JavascriptInterface
+        public void setMeds(String json) {
+            ReminderReceiver.scheduleAll(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void setWater(int minutes, int fromHour, int toHour, boolean on) {
+            ReminderReceiver.scheduleWater(MainActivity.this, minutes, fromHour, toHour, on);
+            if (on) ensureNotifPermission();
+        }
+
+        @JavascriptInterface
+        public boolean notifGranted() {
+            if (Build.VERSION.SDK_INT < 33) return true;
+            return checkSelfPermission("android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
+        }
+
+        @JavascriptInterface
+        public void askNotif() {
+            ensureNotifPermission();
+        }
+
+        @JavascriptInterface
+        public void testNotification() {
+            ensureNotifPermission();
+            Intent i = new Intent(MainActivity.this, ReminderReceiver.class);
+            i.setAction(ReminderReceiver.ACT_TEST);
+            sendBroadcast(i);
+        }
+
+        @JavascriptInterface
+        public String medLog() {
+            return prefs.getString("med_log", "");
+        }
+
+        @JavascriptInterface
+        public void clearMedLog() {
+            prefs.edit().putString("med_log", "").apply();
+        }
+    }
+
+    private void toast(final String msg) {
+        runOnUiThread(new Runnable() {
+            public void run() { Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show(); }
+        });
+    }
+
+    private void shareUri(Uri uri, String mime, String text) {
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType(mime);
+        send.putExtra(Intent.EXTRA_STREAM, uri);
+        if (text != null && text.length() > 0) send.putExtra(Intent.EXTRA_TEXT, text);
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Intent chooser = Intent.createChooser(send, "شاركي");
+        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(chooser);
+        } catch (Exception e) {
+            toast("مفيش تطبيق يفتح ده");
+        }
+    }
+
+    private void ensureNotifPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIF);
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        web = new WebView(this);
+        web.setBackgroundColor(Color.parseColor("#FBF4EF"));
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setLoadWithOverviewMode(false);
+        s.setUseWideViewPort(false);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(100);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        if (Build.VERSION.SDK_INT >= 16) {
+            s.setAllowFileAccessFromFileURLs(true);
+            s.setAllowUniversalAccessFromFileURLs(true);
+        }
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url != null && (url.startsWith("file://") || url.startsWith("about:"))) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception ignored) { }
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = cb;
+                try {
+                    if (params.isCaptureEnabled()) {
+                        ContentValues cv = new ContentValues();
+                        cv.put(MediaStore.Images.Media.TITLE, "sonar");
+                        cameraUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                        Intent take = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                        if (cameraUri != null) take.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+                        startActivityForResult(take, REQ_CAMERA);
+                    } else {
+                        Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+                        pick.addCategory(Intent.CATEGORY_OPENABLE);
+                        pick.setType("image/*");
+                        startActivityForResult(Intent.createChooser(pick, "اختاري صورة"), REQ_FILE);
+                    }
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        prefs = getSharedPreferences("pregnancy_app", MODE_PRIVATE);
+        web.addJavascriptInterface(new StateBridge(), "Android");
+        web.addJavascriptInterface(new ShareBridge(), "Native");
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIF);
+        }
+
+        setContentView(web);
+        web.loadUrl("file:///android_asset/app/index.html");
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_FILE && req != REQ_CAMERA) return;
+        if (filePathCallback == null) return;
+        Uri uri = null;
+        if (res == RESULT_OK) {
+            if (req == REQ_CAMERA) uri = cameraUri;
+            else if (data != null && data.getData() != null) uri = data.getData();
+        }
+        if (uri == null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+            return;
+        }
+        try {
+            InputStream in = getContentResolver().openInputStream(uri);
+            Bitmap src = BitmapFactory.decodeStream(in);
+            if (in != null) in.close();
+            if (src == null) throw new Exception("no bitmap");
+            int max = 1000;
+            int w = src.getWidth(), h = src.getHeight();
+            if (w > max || h > max) {
+                float k = Math.min((float) max / w, (float) max / h);
+                src = Bitmap.createScaledBitmap(src, Math.round(w * k), Math.round(h * k), true);
+            }
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            src.compress(Bitmap.CompressFormat.JPEG, 82, bos);
+            String b64 = Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP);
+            web.evaluateJavascript("window.__picked && window.__picked('data:image/jpeg;base64," + b64 + "')", null);
+        } catch (Exception e) {
+            toast("مش قادر أقرا الصورة");
+            web.evaluateJavascript("window.__picked && window.__picked(null)", null);
+        }
+        filePathCallback.onReceiveValue(null);
+        filePathCallback = null;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == REQ_NOTIF && res.length > 0 && res[0] != PackageManager.PERMISSION_GRANTED) {
+            toast("من غير إذن الإشعارات مش هقدر أفكّرك.");
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("(window.__back&&window.__back())?1:0", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                if (!"\"1\"".equals(value) && !"1".equals(value)) {
+                    MainActivity.super.onBackPressed();
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) web.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+    }
+}
